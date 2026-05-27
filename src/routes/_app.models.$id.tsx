@@ -1,6 +1,6 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { ArrowLeft, CheckCircle2, Download, FileText, Share2 } from "lucide-react";
-import { MODELS, DIMENSIONS, gradeColorClass, GRADE_LABEL, formatDownloads } from "@/lib/models-data";
+import { MODELS, DIMENSIONS, gradeColorClass, GRADE_LABEL, formatDownloads, type ModelEntry } from "@/lib/models-data";
 
 export const Route = createFileRoute("/_app/models/$id")({
   loader: ({ params }) => {
