@@ -67,7 +67,7 @@ function ModelDetail() {
       <div className="mt-10 grid gap-px overflow-hidden rounded-2xl border border-border bg-border md:grid-cols-[auto_1fr]">
         <div className={`flex flex-col items-center justify-center gap-2 bg-card p-10 ${gradeColorClass(model.grade)}`}>
           <div className="font-mono text-7xl font-bold leading-none">{model.grade}</div>
-          <div className="text-sm font-semibold uppercase tracking-wider">{GRADE_LABEL[model.grade]}</div>
+          <div className="text-sm font-semibold uppercase tracking-wider">{GRADE_LABEL[model.grade as keyof typeof GRADE_LABEL]}</div>
         </div>
         <div className="bg-card p-8">
           <div className="flex items-baseline gap-2">
