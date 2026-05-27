@@ -25,7 +25,7 @@ export const Route = createFileRoute("/_app/models/$id")({
 });
 
 function ModelDetail() {
-  const { model } = Route.useLoaderData();
+  const { model } = Route.useLoaderData() as { model: ModelEntry };
 
   return (
     <div className="mx-auto max-w-6xl px-6 py-10">
