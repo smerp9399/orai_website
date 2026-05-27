@@ -9,50 +9,214 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as IndexRouteImport } from './routes/index'
+import { Route as AppRouteImport } from './routes/_app'
+import { Route as AppIndexRouteImport } from './routes/_app.index'
+import { Route as AppUploadRouteImport } from './routes/_app.upload'
+import { Route as AppModelsRouteImport } from './routes/_app.models'
+import { Route as AppLeaderboardRouteImport } from './routes/_app.leaderboard'
+import { Route as AppDocsRouteImport } from './routes/_app.docs'
+import { Route as AppAboutRouteImport } from './routes/_app.about'
+import { Route as AppModelsIdRouteImport } from './routes/_app.models.$id'
 
-const IndexRoute = IndexRouteImport.update({
+const AppRoute = AppRouteImport.update({
+  id: '/_app',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AppIndexRoute = AppIndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => AppRoute,
+} as any)
+const AppUploadRoute = AppUploadRouteImport.update({
+  id: '/upload',
+  path: '/upload',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppModelsRoute = AppModelsRouteImport.update({
+  id: '/models',
+  path: '/models',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppLeaderboardRoute = AppLeaderboardRouteImport.update({
+  id: '/leaderboard',
+  path: '/leaderboard',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppDocsRoute = AppDocsRouteImport.update({
+  id: '/docs',
+  path: '/docs',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppAboutRoute = AppAboutRouteImport.update({
+  id: '/about',
+  path: '/about',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppModelsIdRoute = AppModelsIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => AppModelsRoute,
 } as any)
 
 export interface FileRoutesByFullPath {
-  '/': typeof IndexRoute
+  '/': typeof AppIndexRoute
+  '/about': typeof AppAboutRoute
+  '/docs': typeof AppDocsRoute
+  '/leaderboard': typeof AppLeaderboardRoute
+  '/models': typeof AppModelsRouteWithChildren
+  '/upload': typeof AppUploadRoute
+  '/models/$id': typeof AppModelsIdRoute
 }
 export interface FileRoutesByTo {
-  '/': typeof IndexRoute
+  '/about': typeof AppAboutRoute
+  '/docs': typeof AppDocsRoute
+  '/leaderboard': typeof AppLeaderboardRoute
+  '/models': typeof AppModelsRouteWithChildren
+  '/upload': typeof AppUploadRoute
+  '/': typeof AppIndexRoute
+  '/models/$id': typeof AppModelsIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
-  '/': typeof IndexRoute
+  '/_app': typeof AppRouteWithChildren
+  '/_app/about': typeof AppAboutRoute
+  '/_app/docs': typeof AppDocsRoute
+  '/_app/leaderboard': typeof AppLeaderboardRoute
+  '/_app/models': typeof AppModelsRouteWithChildren
+  '/_app/upload': typeof AppUploadRoute
+  '/_app/': typeof AppIndexRoute
+  '/_app/models/$id': typeof AppModelsIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/about'
+    | '/docs'
+    | '/leaderboard'
+    | '/models'
+    | '/upload'
+    | '/models/$id'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/about'
+    | '/docs'
+    | '/leaderboard'
+    | '/models'
+    | '/upload'
+    | '/'
+    | '/models/$id'
+  id:
+    | '__root__'
+    | '/_app'
+    | '/_app/about'
+    | '/_app/docs'
+    | '/_app/leaderboard'
+    | '/_app/models'
+    | '/_app/upload'
+    | '/_app/'
+    | '/_app/models/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  IndexRoute: typeof IndexRoute
+  AppRoute: typeof AppRouteWithChildren
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/': {
-      id: '/'
+    '/_app': {
+      id: '/_app'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AppRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_app/': {
+      id: '/_app/'
       path: '/'
       fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof AppIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/upload': {
+      id: '/_app/upload'
+      path: '/upload'
+      fullPath: '/upload'
+      preLoaderRoute: typeof AppUploadRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/models': {
+      id: '/_app/models'
+      path: '/models'
+      fullPath: '/models'
+      preLoaderRoute: typeof AppModelsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/leaderboard': {
+      id: '/_app/leaderboard'
+      path: '/leaderboard'
+      fullPath: '/leaderboard'
+      preLoaderRoute: typeof AppLeaderboardRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/docs': {
+      id: '/_app/docs'
+      path: '/docs'
+      fullPath: '/docs'
+      preLoaderRoute: typeof AppDocsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/about': {
+      id: '/_app/about'
+      path: '/about'
+      fullPath: '/about'
+      preLoaderRoute: typeof AppAboutRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/models/$id': {
+      id: '/_app/models/$id'
+      path: '/$id'
+      fullPath: '/models/$id'
+      preLoaderRoute: typeof AppModelsIdRouteImport
+      parentRoute: typeof AppModelsRoute
     }
   }
 }
 
+interface AppModelsRouteChildren {
+  AppModelsIdRoute: typeof AppModelsIdRoute
+}
+
+const AppModelsRouteChildren: AppModelsRouteChildren = {
+  AppModelsIdRoute: AppModelsIdRoute,
+}
+
+const AppModelsRouteWithChildren = AppModelsRoute._addFileChildren(
+  AppModelsRouteChildren,
+)
+
+interface AppRouteChildren {
+  AppAboutRoute: typeof AppAboutRoute
+  AppDocsRoute: typeof AppDocsRoute
+  AppLeaderboardRoute: typeof AppLeaderboardRoute
+  AppModelsRoute: typeof AppModelsRouteWithChildren
+  AppUploadRoute: typeof AppUploadRoute
+  AppIndexRoute: typeof AppIndexRoute
+}
+
+const AppRouteChildren: AppRouteChildren = {
+  AppAboutRoute: AppAboutRoute,
+  AppDocsRoute: AppDocsRoute,
+  AppLeaderboardRoute: AppLeaderboardRoute,
+  AppModelsRoute: AppModelsRouteWithChildren,
+  AppUploadRoute: AppUploadRoute,
+  AppIndexRoute: AppIndexRoute,
+}
+
+const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
-  IndexRoute: IndexRoute,
+  AppRoute: AppRouteWithChildren,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
