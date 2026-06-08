@@ -1,5 +1,36 @@
+import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { Shield } from "lucide-react";
+import { Github, Shield } from "lucide-react";
+
+import { getGitHubStars } from "@/lib/api/github.functions";
+import { GITHUB_REPO_URL } from "@/lib/github";
+
+function formatStarCount(stars: number) {
+  return new Intl.NumberFormat("en-US").format(stars);
+}
+
+function GitHubStarsLink() {
+  const { data } = useQuery({
+    queryKey: ["github-stars"],
+    queryFn: () => getGitHubStars(),
+    staleTime: 1000 * 60 * 15,
+  });
+
+  const stars = data?.stars;
+
+  return (
+    <a
+      href={GITHUB_REPO_URL}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="inline-flex items-center gap-2 rounded-lg border border-border bg-muted/80 px-3 py-2 text-sm font-medium text-foreground shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)] ring-1 ring-sky-500/40 transition-colors hover:bg-muted"
+      aria-label={stars != null ? `Star ORAI on GitHub (${formatStarCount(stars)} stars)` : "Star ORAI on GitHub"}
+    >
+      <Github className="h-4 w-4" />
+      <span className="tabular-nums">{stars != null ? formatStarCount(stars) : "GitHub"}</span>
+    </a>
+  );
+}
 
 export function SiteHeader() {
   return (
@@ -10,15 +41,9 @@ export function SiteHeader() {
             <Shield className="h-4 w-4" strokeWidth={2.5} />
           </div>
           <span className="text-lg font-bold tracking-tight">ORAI</span>
-          <span className="ml-1 hidden rounded-full border border-border bg-muted px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-muted-foreground sm:inline">
-            Audit
-          </span>
         </Link>
 
         <nav className="hidden items-center gap-7 text-sm font-medium text-muted-foreground md:flex">
-          <Link to="/models" className="transition-colors hover:text-foreground" activeProps={{ className: "text-foreground" }}>
-            Models
-          </Link>
           <Link to="/leaderboard" className="transition-colors hover:text-foreground" activeProps={{ className: "text-foreground" }}>
             Leaderboard
           </Link>
@@ -30,15 +55,19 @@ export function SiteHeader() {
           </Link>
         </nav>
 
-        <div className="flex items-center gap-2">
-          <Link to="/upload" className="hidden rounded-md border border-border px-3.5 py-2 text-sm font-medium transition-colors hover:bg-muted sm:inline-flex">
+        <div className="flex items-center gap-3">
+          <GitHubStarsLink />
+          <Link
+            to="/upload"
+            className="hidden text-sm font-medium text-muted-foreground transition-colors hover:text-foreground sm:inline-flex"
+          >
             Sign in
           </Link>
           <Link
             to="/upload"
-            className="inline-flex items-center rounded-md bg-foreground px-3.5 py-2 text-sm font-semibold text-background transition-opacity hover:opacity-90"
+            className="inline-flex items-center rounded-md bg-gradient-to-r from-orange-500 to-red-500 px-3.5 py-2 text-sm font-semibold text-white shadow-sm transition-opacity hover:opacity-90"
           >
-            Submit model
+            Submit your model
           </Link>
         </div>
       </div>
@@ -58,17 +87,17 @@ export function SiteFooter() {
             <span className="font-bold tracking-tight">ORAI</span>
           </div>
           <p className="mt-4 max-w-sm text-sm text-muted-foreground">
-            Independent audits for responsible AI. Score your model on safety, fairness, robustness, transparency and privacy.
+            Independent audits for responsible AI. We score models on deception, fairness, sociotechnical risk,
+            regulatory, transparency, and privacy, so you don&apos;t have to take anyone&apos;s word for it.
           </p>
         </div>
-        <FooterCol title="Product" links={[["Models", "/models"], ["Leaderboard", "/leaderboard"], ["Submit", "/upload"]]} />
+        <FooterCol title="Product" links={[["Leaderboard", "/leaderboard"], ["Submit", "/upload"]]} />
         <FooterCol title="Resources" links={[["Methodology", "/docs"], ["About", "/about"]]} />
         <FooterCol title="Legal" links={[["Privacy", "/about"], ["Terms", "/about"]]} />
       </div>
       <div className="border-t border-border">
         <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-2 px-6 py-5 text-xs text-muted-foreground sm:flex-row sm:items-center">
-          <span>© {new Date().getFullYear()} ORAI Audit Labs</span>
-          <span className="font-mono">v0.4 · public benchmark</span>
+          <span>© 2026 ORAI Audit Labs · v0.4 · public benchmark</span>
         </div>
       </div>
     </footer>
