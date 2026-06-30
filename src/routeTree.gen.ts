@@ -12,9 +12,11 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as AppRouteImport } from './routes/_app'
 import { Route as AppIndexRouteImport } from './routes/_app.index'
 import { Route as AppUploadRouteImport } from './routes/_app.upload'
+import { Route as AppPricingRouteImport } from './routes/_app.pricing'
 import { Route as AppModelsRouteImport } from './routes/_app.models'
 import { Route as AppLeaderboardRouteImport } from './routes/_app.leaderboard'
 import { Route as AppDocsRouteImport } from './routes/_app.docs'
+import { Route as AppBlogRouteImport } from './routes/_app.blog'
 import { Route as AppAboutRouteImport } from './routes/_app.about'
 import { Route as AppModelsIdRouteImport } from './routes/_app.models.$id'
 import { Route as AppAuditIdRouteImport } from './routes/_app.audit.$id'
@@ -33,6 +35,11 @@ const AppUploadRoute = AppUploadRouteImport.update({
   path: '/upload',
   getParentRoute: () => AppRoute,
 } as any)
+const AppPricingRoute = AppPricingRouteImport.update({
+  id: '/pricing',
+  path: '/pricing',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppModelsRoute = AppModelsRouteImport.update({
   id: '/models',
   path: '/models',
@@ -46,6 +53,11 @@ const AppLeaderboardRoute = AppLeaderboardRouteImport.update({
 const AppDocsRoute = AppDocsRouteImport.update({
   id: '/docs',
   path: '/docs',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppBlogRoute = AppBlogRouteImport.update({
+  id: '/blog',
+  path: '/blog',
   getParentRoute: () => AppRoute,
 } as any)
 const AppAboutRoute = AppAboutRouteImport.update({
@@ -67,18 +79,22 @@ const AppAuditIdRoute = AppAuditIdRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
   '/about': typeof AppAboutRoute
+  '/blog': typeof AppBlogRoute
   '/docs': typeof AppDocsRoute
   '/leaderboard': typeof AppLeaderboardRoute
   '/models': typeof AppModelsRouteWithChildren
+  '/pricing': typeof AppPricingRoute
   '/upload': typeof AppUploadRoute
   '/audit/$id': typeof AppAuditIdRoute
   '/models/$id': typeof AppModelsIdRoute
 }
 export interface FileRoutesByTo {
   '/about': typeof AppAboutRoute
+  '/blog': typeof AppBlogRoute
   '/docs': typeof AppDocsRoute
   '/leaderboard': typeof AppLeaderboardRoute
   '/models': typeof AppModelsRouteWithChildren
+  '/pricing': typeof AppPricingRoute
   '/upload': typeof AppUploadRoute
   '/': typeof AppIndexRoute
   '/audit/$id': typeof AppAuditIdRoute
@@ -88,9 +104,11 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_app': typeof AppRouteWithChildren
   '/_app/about': typeof AppAboutRoute
+  '/_app/blog': typeof AppBlogRoute
   '/_app/docs': typeof AppDocsRoute
   '/_app/leaderboard': typeof AppLeaderboardRoute
   '/_app/models': typeof AppModelsRouteWithChildren
+  '/_app/pricing': typeof AppPricingRoute
   '/_app/upload': typeof AppUploadRoute
   '/_app/': typeof AppIndexRoute
   '/_app/audit/$id': typeof AppAuditIdRoute
@@ -101,18 +119,22 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/about'
+    | '/blog'
     | '/docs'
     | '/leaderboard'
     | '/models'
+    | '/pricing'
     | '/upload'
     | '/audit/$id'
     | '/models/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/about'
+    | '/blog'
     | '/docs'
     | '/leaderboard'
     | '/models'
+    | '/pricing'
     | '/upload'
     | '/'
     | '/audit/$id'
@@ -121,9 +143,11 @@ export interface FileRouteTypes {
     | '__root__'
     | '/_app'
     | '/_app/about'
+    | '/_app/blog'
     | '/_app/docs'
     | '/_app/leaderboard'
     | '/_app/models'
+    | '/_app/pricing'
     | '/_app/upload'
     | '/_app/'
     | '/_app/audit/$id'
@@ -157,6 +181,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppUploadRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/pricing': {
+      id: '/_app/pricing'
+      path: '/pricing'
+      fullPath: '/pricing'
+      preLoaderRoute: typeof AppPricingRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/models': {
       id: '/_app/models'
       path: '/models'
@@ -176,6 +207,13 @@ declare module '@tanstack/react-router' {
       path: '/docs'
       fullPath: '/docs'
       preLoaderRoute: typeof AppDocsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/blog': {
+      id: '/_app/blog'
+      path: '/blog'
+      fullPath: '/blog'
+      preLoaderRoute: typeof AppBlogRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/about': {
@@ -216,9 +254,11 @@ const AppModelsRouteWithChildren = AppModelsRoute._addFileChildren(
 
 interface AppRouteChildren {
   AppAboutRoute: typeof AppAboutRoute
+  AppBlogRoute: typeof AppBlogRoute
   AppDocsRoute: typeof AppDocsRoute
   AppLeaderboardRoute: typeof AppLeaderboardRoute
   AppModelsRoute: typeof AppModelsRouteWithChildren
+  AppPricingRoute: typeof AppPricingRoute
   AppUploadRoute: typeof AppUploadRoute
   AppIndexRoute: typeof AppIndexRoute
   AppAuditIdRoute: typeof AppAuditIdRoute
@@ -226,9 +266,11 @@ interface AppRouteChildren {
 
 const AppRouteChildren: AppRouteChildren = {
   AppAboutRoute: AppAboutRoute,
+  AppBlogRoute: AppBlogRoute,
   AppDocsRoute: AppDocsRoute,
   AppLeaderboardRoute: AppLeaderboardRoute,
   AppModelsRoute: AppModelsRouteWithChildren,
+  AppPricingRoute: AppPricingRoute,
   AppUploadRoute: AppUploadRoute,
   AppIndexRoute: AppIndexRoute,
   AppAuditIdRoute: AppAuditIdRoute,

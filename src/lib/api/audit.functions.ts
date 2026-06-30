@@ -41,7 +41,7 @@ export const submitAudit = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const id = createAuditId();
     let hfRepo: string | undefined;
-    let hfMeta: AuditRecord["hfMeta"];
+    let hfMeta: AuditRecord["hfMeta"] = undefined;
 
     if (data.source === "hf") {
       const parsed = parseHuggingFaceRepo(data.hfRepo ?? "");

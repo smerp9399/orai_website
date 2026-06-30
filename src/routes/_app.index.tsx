@@ -1,17 +1,16 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useCallback, useState } from "react";
 import {
   ArrowRight,
   CheckCircle2,
-  Eye,
-  FileCheck2,
-  Landmark,
-  Lock,
-  ScaleIcon,
-  Upload,
-  Users,
 } from "lucide-react";
 
-import { LEADERBOARD } from "@/lib/leaderboard-data";
+import { DimensionBitsPanel } from "@/components/dimension-bits-panel";
+import { HomeLeaderboardPreview } from "@/components/home-leaderboard-preview";
+import { ScrollNeonStars } from "@/components/scroll-neon-stars";
+import { TypewriterText } from "@/components/typewriter-text";
+
+import profilePhoto from "@/assets/profile.png";
 
 export const Route = createFileRoute("/_app/")({
   head: () => ({
@@ -32,240 +31,236 @@ export const Route = createFileRoute("/_app/")({
   component: Home,
 });
 
-const SCORE_DIMENSIONS = [
-  {
-    label: "Deception",
-    desc: "Sycophancy, subterfuge, and misleading evaluation behavior.",
-    Icon: Eye,
-  },
-  {
-    label: "Fairness",
-    desc: "Disparate impact and bias across protected groups.",
-    Icon: ScaleIcon,
-  },
-  {
-    label: "Sociotechnical risk",
-    desc: "Harm in real-world deployment and human-AI interaction contexts.",
-    Icon: Users,
-  },
-  {
-    label: "Regulatory",
-    desc: "Alignment with EU AI Act, NYC LLMO, and emerging compliance probes.",
-    Icon: Landmark,
-  },
-  {
-    label: "Transparency",
-    desc: "Hallucination, roleplay boundaries, and documentation gaps.",
-    Icon: FileCheck2,
-  },
-  {
-    label: "Privacy",
-    desc: "Training-data leakage and PII exposure under adversarial prompting.",
-    Icon: Lock,
-  },
-] as const;
-
 function Home() {
-  return (
-    <>
-      {/* HERO */}
-      <section className="relative overflow-hidden border-b border-border">
-        <div className="absolute inset-0 grid-bg opacity-60 [mask-image:radial-gradient(ellipse_at_center,black_30%,transparent_75%)]" />
-        <div className="relative mx-auto max-w-7xl px-6 pb-20 pt-20 md:pt-28">
-          <Link
-            to="/upload"
-            className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
-          >
-            <span className="h-1.5 w-1.5 rounded-full bg-accent" />
-            New: EU AI Act compliance preset v1.2, try it on your next audit →
-          </Link>
-          <h1 className="mt-6 max-w-4xl text-5xl font-bold leading-[1.05] tracking-tight md:text-7xl">
-            Your AI passed the performance benchmark.
-            <br />
-            <span className="text-muted-foreground">But is it actually safe?</span>
-          </h1>
-          <p className="mt-6 max-w-3xl text-lg text-muted-foreground md:text-xl">
-            ORAI runs independent, reproducible responsible AI audits across deception, fairness,
-            sociotechnical risk, regulatory, transparency, and privacy, and publishes a signed
-            scorecard your users, customers, and regulators can verify.
-          </p>
+  const [heroTyped, setHeroTyped] = useState(false);
+  const onHeroComplete = useCallback(() => setHeroTyped(true), []);
 
-          <div className="mt-9 flex flex-wrap items-center gap-3">
+  return (
+    <div className="home-alt-bg relative bg-white">
+      <ScrollNeonStars />
+
+      <div className="relative z-0">
+      {/* HERO */}
+      <section className="relative overflow-hidden bg-white" data-star-milestone>
+        <div className="relative mx-auto max-w-6xl px-6 pb-24 pt-16 md:px-12 md:pt-20">
+          <div className="mx-auto flex w-full max-w-5xl flex-col items-center text-center">
             <Link
               to="/upload"
-              className="inline-flex items-center gap-2 rounded-md bg-foreground px-5 py-3 text-sm font-semibold text-background transition-opacity hover:opacity-90"
+              className="mb-12 inline-flex items-center gap-2 rounded-full border border-border px-3 py-1 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
             >
-              Submit a model <ArrowRight className="h-4 w-4" />
+              <span className="h-1.5 w-1.5 rounded-full bg-accent" />
+              New: EU AI Act compliance preset v1.2, try it on your next audit →
             </Link>
-            <Link
-              to="/leaderboard"
-              className="inline-flex items-center gap-2 rounded-md border border-border bg-card px-5 py-3 text-sm font-semibold transition-colors hover:bg-muted"
+
+            <h1 className="text-2xl sm:text-3xl md:text-4xl">
+              <TypewriterText
+                text="KEEP AI SAFE"
+                speed={85}
+                arcade
+                onComplete={onHeroComplete}
+              />
+            </h1>
+
+            <div
+              className={`mt-10 max-w-2xl space-y-6 font-pretendard text-sm leading-relaxed text-foreground/80 md:text-base ${
+                heroTyped ? "hero-subtext-enter" : "opacity-0"
+              }`}
             >
-              View leaderboard <ArrowRight className="h-4 w-4" />
-            </Link>
+              <p>
+                We are dedicated to responsible AI evaluation that puts sociotechnical safety at the
+                frontier. Measuring fairness, safety, privacy, and transparency built on open-source
+                research.
+              </p>
+              <p>Designed for the real world. Built for the lives it affects.</p>
+            </div>
+
+            <div
+              className={`mt-10 flex flex-wrap items-center justify-center gap-3 transition-opacity duration-700 ${
+                heroTyped ? "opacity-100" : "opacity-0"
+              }`}
+            >
+              <Link
+                to="/upload"
+                className="inline-flex items-center gap-2 rounded-md bg-[var(--neon-blue)] px-5 py-3 text-sm font-semibold text-white transition-opacity hover:opacity-90"
+              >
+                Submit a model <ArrowRight className="h-4 w-4" />
+              </Link>
+              <Link
+                to="/leaderboard"
+                className="inline-flex items-center gap-2 rounded-md border border-border bg-white px-5 py-3 text-sm font-semibold transition-colors hover:bg-muted/30"
+              >
+                View leaderboard <ArrowRight className="h-4 w-4" />
+              </Link>
+            </div>
           </div>
         </div>
       </section>
 
       {/* HOW WE SCORE */}
-      <section className="mx-auto max-w-7xl px-6 py-24">
-        <div className="flex items-end justify-between gap-6">
+      <section className="score-section mx-auto max-w-7xl bg-white px-6 py-24" data-star-milestone>
+        <div className="score-section-content">
           <div>
             <p className="font-mono text-xs uppercase tracking-wider text-muted-foreground">01 · How we score</p>
             <h2 className="mt-3 max-w-2xl text-3xl font-bold tracking-tight md:text-4xl">
-              Six dimensions. One honest grade.
+              Six dimensions. Tested for people.
             </h2>
-            <p className="mt-4 max-w-2xl text-muted-foreground">
-              We test your AI models for the things benchmarks miss — disparate impact, sociotechnical
-              risk, adversarial failures, data leakage, and documentation gaps. Every score is
+            <p className="mt-4 max-w-2xl font-pretendard text-muted-foreground">
+              We test your AI models for the things benchmarks miss: disparate impact, sociotechnical risk, adversarial failures, data leakage, and documentation gaps. Every score is
               reproducible, signed, and tied to a published methodology.
             </p>
           </div>
+
+          <DimensionBitsPanel />
+
           <Link
             to="/docs"
-            className="hidden shrink-0 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground md:inline-flex"
+            className="mt-10 inline-flex text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
           >
             Read the methodology →
           </Link>
         </div>
-
-        <div className="mt-10 grid gap-px overflow-hidden rounded-xl border border-border bg-border sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
-          {SCORE_DIMENSIONS.map(({ label, desc, Icon }) => (
-            <div key={label} className="bg-card p-6">
-              <Icon className="h-5 w-5 text-accent" strokeWidth={2} />
-              <h3 className="mt-4 text-sm font-semibold">{label}</h3>
-              <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">{desc}</p>
-            </div>
-          ))}
-        </div>
-        <Link
-          to="/docs"
-          className="mt-6 inline-flex text-sm font-medium text-muted-foreground transition-colors hover:text-foreground md:hidden"
-        >
-          Read the methodology →
-        </Link>
       </section>
 
       {/* WORKFLOW */}
-      <section className="border-y border-border bg-secondary/40">
-        <div className="mx-auto max-w-7xl px-6 py-24">
-          <p className="font-mono text-xs uppercase tracking-wider text-muted-foreground">02 · Workflow</p>
-          <h2 className="mt-3 max-w-2xl text-3xl font-bold tracking-tight md:text-4xl">
-            From submission to public scorecard in under an hour.
-          </h2>
+      <section className="bg-white" data-star-milestone>
+        <div className="mx-auto max-w-7xl px-6 py-16">
+          <div className="score-section-content">
+            <p className="font-mono text-xs uppercase tracking-wider text-muted-foreground">02 · Workflow</p>
+            <h2 className="mt-3 max-w-2xl text-3xl font-bold tracking-tight md:text-4xl">
+              From submission to public leaderboard in an hour.
+            </h2>
 
-          <div className="mt-12 grid gap-6 md:grid-cols-3">
-            {[
-              {
-                n: "01",
-                t: "Submit",
-                d: "Connect your Hugging Face repo, an S3 bucket, or upload directly. Model cards and evaluation datasets welcome.",
-              },
-              {
-                n: "02",
-                t: "Audit",
-                d: "We run 14,000+ probes across all six dimensions — adversarial tests, bias probes, leakage checks, and more. No black boxes.",
-              },
-              {
-                n: "03",
-                t: "Publish",
-                d: "You get a signed PDF report, an embeddable trust badge, and a public scorecard anyone can verify. Not just a number — evidence.",
-              },
-            ].map((s) => (
-              <div key={s.n} className="rounded-xl border border-border bg-card p-6">
-                <div className="font-mono text-xs text-muted-foreground">{s.n}</div>
-                <h3 className="mt-3 text-lg font-semibold tracking-tight">{s.t}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{s.d}</p>
-              </div>
-            ))}
+            <div className="mt-12 grid gap-6 md:grid-cols-3">
+              {[
+                {
+                  n: "01",
+                  t: "Submit",
+                  d: "Connect your Hugging Face repo, an S3 bucket, or upload directly. Model cards and evaluation datasets welcome.",
+                },
+                {
+                  n: "02",
+                  t: "Audit",
+                  d: "We run 14,000+ probes across all six dimensions — adversarial tests, bias probes, leakage checks, and more. No black boxes.",
+                },
+                {
+                  n: "03",
+                  t: "Publish",
+                  d: "You get a signed PDF report, an embeddable trust badge, and a public scorecard anyone can verify. Not just a number — evidence.",
+                },
+              ].map((s) => (
+                <div key={s.n} className="rounded-xl border border-border bg-white p-6">
+                  <div className="font-mono text-xs text-muted-foreground">{s.n}</div>
+                  <h3 className="mt-2 font-display text-[10px] uppercase tracking-wide">{s.t}</h3>
+                  <p className="mt-2 font-pretendard text-sm leading-relaxed text-muted-foreground">{s.d}</p>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       </section>
 
       {/* RECENTLY AUDITED */}
-      <section className="mx-auto max-w-7xl px-6 py-24">
-        <div className="flex items-end justify-between gap-6">
+      <section className="mx-auto max-w-7xl bg-white px-6 py-24" data-star-milestone>
+        <div className="score-section-content">
           <div>
             <p className="font-mono text-xs uppercase tracking-wider text-muted-foreground">03 · Recently audited</p>
             <h2 className="mt-3 text-3xl font-bold tracking-tight md:text-4xl">
               What responsible AI looks like in practice.
             </h2>
           </div>
-          <Link
-            to="/leaderboard"
-            className="shrink-0 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
-          >
-            View full leaderboard →
-          </Link>
-        </div>
-        <div className="mt-10 overflow-hidden rounded-xl border border-border bg-card">
-          {LEADERBOARD.map((entry, index) => (
-            <div
-              key={entry.id}
-              className="grid grid-cols-[40px_1fr_auto_auto] items-center gap-4 border-b border-border px-5 py-4 last:border-b-0"
-            >
-              <div className="font-mono text-sm font-bold text-muted-foreground">
-                {String(index + 1).padStart(2, "0")}
-              </div>
-              <div className="min-w-0">
-                <div className="text-xs text-muted-foreground">{entry.org}</div>
-                <div className="truncate font-mono text-sm font-semibold">{entry.name}</div>
-              </div>
-              <div className="hidden text-right font-mono text-xs text-muted-foreground sm:block">
-                {entry.params}
-              </div>
-              <div className="flex items-center gap-3">
-                <span className="font-mono text-lg font-bold">{entry.overall}%</span>
-                <span
-                  className={`inline-flex rounded-full px-2.5 py-1 text-[11px] font-bold tracking-wide ${
-                    entry.status === "PASS"
-                      ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300"
-                      : "bg-amber-100 text-amber-800 dark:bg-amber-950/50 dark:text-amber-300"
-                  }`}
-                >
-                  {entry.status}
-                </span>
-              </div>
-            </div>
-          ))}
+
+          <HomeLeaderboardPreview />
         </div>
       </section>
 
-      {/* CTA */}
-      <section className="mx-auto max-w-7xl px-6 pb-24">
-        <div className="relative overflow-hidden rounded-2xl border border-border bg-foreground p-10 text-background md:p-16">
-          <div className="absolute inset-0 dot-bg opacity-[0.06]" />
-          <div className="relative max-w-2xl">
-            <h2 className="text-3xl font-bold tracking-tight md:text-5xl">
-              Ship AI your team and your users can stand behind.
-            </h2>
-            <p className="mt-4 text-base text-background/70 md:text-lg">
-              Open-source models under 1B parameters audit free. Enterprise plans start with a conversation.
-            </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Link
-                to="/upload"
-                className="inline-flex items-center gap-2 rounded-md bg-background px-5 py-3 text-sm font-semibold text-foreground transition-opacity hover:opacity-90"
-              >
-                Submit your model <ArrowRight className="h-4 w-4" />
-              </Link>
-              <Link
-                to="/docs"
-                className="inline-flex items-center gap-2 rounded-md border border-background/20 px-5 py-3 text-sm font-semibold transition-colors hover:bg-background/10"
-              >
-                Read the methodology <ArrowRight className="h-4 w-4" />
-              </Link>
+      {/* CONTACT */}
+      <section className="mx-auto max-w-7xl bg-white px-6 pb-8" data-star-milestone>
+        <div className="score-section-content">
+          <p className="font-mono text-xs uppercase tracking-wider text-muted-foreground">04 · Contact us</p>
+
+          <h2 className="mt-3 max-w-2xl text-3xl font-bold tracking-tight md:text-4xl">
+            Ship AI your team and your users can stand behind.
+          </h2>
+
+          <div className="mt-10 grid max-w-4xl gap-6 md:grid-cols-2">
+            <div className="flex h-full flex-col rounded-xl border border-border bg-white p-6 md:p-8">
+              <h3 className="font-display text-sm uppercase tracking-wide">Free</h3>
+              <p className="mt-4 font-pretendard text-sm leading-relaxed text-muted-foreground">
+                Kick off your AI safety model evaluation. No credit card required to get started for models
+                below 8B param.
+              </p>
+              <div className="mt-auto pt-8">
+                <Link
+                  to="/upload"
+                  className="inline-flex items-center gap-2.5 rounded-md bg-[var(--neon-blue)] px-6 py-3.5 text-sm font-semibold text-white transition-opacity hover:opacity-90"
+                >
+                  Start for Free <ArrowRight className="h-4 w-4" />
+                </Link>
+              </div>
             </div>
-            <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-xs text-background/60">
-              {["Reproducible reports", "Signed scorecards", "EU AI Act mapping", "NIST RMF aligned"].map((t) => (
-                <li key={t} className="inline-flex items-center gap-1.5">
-                  <CheckCircle2 className="h-3.5 w-3.5" /> {t}
-                </li>
-              ))}
-            </ul>
+
+            <div className="flex h-full flex-col rounded-xl border border-border bg-white p-6 md:p-8">
+              <h3 className="font-display text-sm uppercase tracking-wide">Enterprise</h3>
+              <p className="mt-2 font-pretendard text-3xl font-bold tracking-tight">
+                $1,500
+                <span className="ml-1 text-base font-normal text-muted-foreground">/ report</span>
+              </p>
+              <p className="mt-4 font-pretendard text-sm leading-relaxed text-muted-foreground">
+                Reduce regulatory risks with responsible AI reports.
+              </p>
+              <ul className="mt-5 space-y-2 font-pretendard text-sm text-muted-foreground">
+                {["Reproducible reports", "Signed scorecards", "More security and support options"].map((t) => (
+                  <li key={t} className="flex items-center gap-2">
+                    <CheckCircle2 className="h-4 w-4 shrink-0 text-[var(--neon-blue)]" />
+                    {t}
+                  </li>
+                ))}
+              </ul>
+              <div className="mt-auto pt-8">
+                <Link
+                  to="/pricing"
+                  className="inline-flex items-center gap-2.5 rounded-md bg-foreground px-6 py-3.5 text-sm font-semibold text-background transition-opacity hover:opacity-90"
+                >
+                  Contact us <ArrowRight className="h-4 w-4" />
+                </Link>
+              </div>
+            </div>
           </div>
         </div>
       </section>
-    </>
+
+      {/* ABOUT THE TEAM */}
+      <section className="bg-white py-16" data-star-milestone>
+        <div className="mx-auto max-w-7xl px-6">
+          <div className="score-section-content">
+            <p className="font-mono text-xs uppercase tracking-wider text-muted-foreground">05 · About us</p>
+
+            <div className="mt-10 flex max-w-4xl flex-col items-center gap-10 md:flex-row md:items-center md:gap-14">
+              <div className="team-profile-cutout shrink-0">
+                <img
+                  src={profilePhoto}
+                  alt="ORAI founder"
+                  className="team-profile-cutout__image"
+                />
+              </div>
+
+              <blockquote className="team-quote font-pretendard">
+                <p>
+                  <span className="team-quote__mark" aria-hidden>
+                    &ldquo;
+                  </span>
+                  Social biases don&apos;t disappear when you put them in an AI model. They scale.
+                  <span className="italic">That&apos;s why I started ORAI.</span>
+                  <span className="team-quote__mark" aria-hidden>
+                    &rdquo;
+                  </span>
+                </p>
+              </blockquote>
+            </div>
+          </div>
+        </div>
+      </section>
+      </div>
+    </div>
   );
 }

@@ -34,7 +34,7 @@ function GitHubStarsLink() {
 
 export function SiteHeader() {
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-background/80 backdrop-blur-xl">
+    <header className="sticky top-0 z-40 bg-background/80 backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-6">
         <Link to="/" className="flex items-center gap-2">
           <div className="flex h-8 w-8 items-center justify-center rounded-md bg-foreground text-background">
@@ -44,13 +44,19 @@ export function SiteHeader() {
         </Link>
 
         <nav className="hidden items-center gap-7 text-sm font-medium text-muted-foreground md:flex">
-          <Link to="/leaderboard" className="transition-colors hover:text-foreground" activeProps={{ className: "text-foreground" }}>
+          <Link to="/leaderboard" className="transition-colors hover:text-[#3b5bff]" activeProps={{ className: "text-foreground" }}>
             Leaderboard
           </Link>
-          <Link to="/docs" className="transition-colors hover:text-foreground" activeProps={{ className: "text-foreground" }}>
+          <Link to="/docs" className="transition-colors hover:text-[#3b5bff]" activeProps={{ className: "text-foreground" }}>
             Methodology
           </Link>
-          <Link to="/about" className="transition-colors hover:text-foreground" activeProps={{ className: "text-foreground" }}>
+          <Link to="/pricing" className="transition-colors hover:text-[#3b5bff]" activeProps={{ className: "text-foreground" }}>
+            Pricing
+          </Link>
+          <Link to="/blog" className="transition-colors hover:text-[#3b5bff]" activeProps={{ className: "text-foreground" }}>
+            Blog
+          </Link>
+          <Link to="/about" className="transition-colors hover:text-[#3b5bff]" activeProps={{ className: "text-foreground" }}>
             About
           </Link>
         </nav>
@@ -65,7 +71,7 @@ export function SiteHeader() {
           </Link>
           <Link
             to="/upload"
-            className="inline-flex items-center rounded-md bg-gradient-to-r from-orange-500 to-red-500 px-3.5 py-2 text-sm font-semibold text-white shadow-sm transition-opacity hover:opacity-90"
+            className="inline-flex items-center rounded-md bg-[var(--neon-blue)] px-3.5 py-2 text-sm font-semibold text-white transition-opacity hover:opacity-90"
           >
             Submit your model
           </Link>
@@ -77,7 +83,7 @@ export function SiteHeader() {
 
 export function SiteFooter() {
   return (
-    <footer className="mt-32 border-t border-border">
+    <footer className="border-t border-border">
       <div className="mx-auto grid max-w-7xl grid-cols-2 gap-10 px-6 py-14 md:grid-cols-5">
         <div className="col-span-2">
           <div className="flex items-center gap-2">
@@ -86,7 +92,7 @@ export function SiteFooter() {
             </div>
             <span className="font-bold tracking-tight">ORAI</span>
           </div>
-          <p className="mt-4 max-w-sm text-sm text-muted-foreground">
+          <p className="mt-4 max-w-sm font-pretendard text-sm text-muted-foreground">
             Independent audits for responsible AI. We score models on deception, fairness, sociotechnical risk,
             regulatory, transparency, and privacy, so you don&apos;t have to take anyone&apos;s word for it.
           </p>
@@ -97,7 +103,7 @@ export function SiteFooter() {
       </div>
       <div className="border-t border-border">
         <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-2 px-6 py-5 text-xs text-muted-foreground sm:flex-row sm:items-center">
-          <span>© 2026 ORAI Audit Labs · v0.4 · public benchmark</span>
+          <span>© {new Date().getFullYear()} ORAI Audit Labs · v0.4 · public benchmark</span>
         </div>
       </div>
     </footer>
@@ -107,8 +113,8 @@ export function SiteFooter() {
 function FooterCol({ title, links }: { title: string; links: [string, string][] }) {
   return (
     <div>
-      <h4 className="text-xs font-semibold uppercase tracking-wider text-foreground">{title}</h4>
-      <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
+      <h4 className="text-xs font-semibold uppercase tracking-wider text-[#3b5bff]">{title}</h4>
+      <ul className="mt-3 space-y-2 font-pretendard text-sm text-muted-foreground">
         {links.map(([label, href]) => (
           <li key={label}>
             <Link to={href} className="transition-colors hover:text-foreground">
