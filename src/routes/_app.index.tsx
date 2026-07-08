@@ -11,6 +11,7 @@ import { ScrollNeonStars } from "@/components/scroll-neon-stars";
 import { TypewriterText } from "@/components/typewriter-text";
 
 import profilePhoto from "@/assets/profile.png";
+import { CONTACT_MAILTO } from "@/lib/contact";
 
 export const Route = createFileRoute("/_app/")({
   head: () => ({
@@ -217,12 +218,12 @@ function Home() {
                 ))}
               </ul>
               <div className="mt-auto pt-8">
-                <Link
-                  to="/pricing"
+                <a
+                  href={CONTACT_MAILTO}
                   className="inline-flex items-center gap-2.5 rounded-md bg-foreground px-6 py-3.5 text-sm font-semibold text-background transition-opacity hover:opacity-90"
                 >
                   Contact us <ArrowRight className="h-4 w-4" />
-                </Link>
+                </a>
               </div>
             </div>
           </div>
