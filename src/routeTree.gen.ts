@@ -11,9 +11,13 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as AppRouteImport } from './routes/_app'
 import { Route as AppIndexRouteImport } from './routes/_app.index'
+import { Route as AuthCallbackRouteImport } from './routes/auth.callback'
 import { Route as AppUploadRouteImport } from './routes/_app.upload'
+import { Route as AppSubmissionsRouteImport } from './routes/_app.submissions'
+import { Route as AppSignInRouteImport } from './routes/_app.sign-in'
 import { Route as AppPricingRouteImport } from './routes/_app.pricing'
 import { Route as AppModelsRouteImport } from './routes/_app.models'
+import { Route as AppLogoutRouteImport } from './routes/_app.logout'
 import { Route as AppLeaderboardRouteImport } from './routes/_app.leaderboard'
 import { Route as AppDocsRouteImport } from './routes/_app.docs'
 import { Route as AppBlogRouteImport } from './routes/_app.blog'
@@ -30,9 +34,24 @@ const AppIndexRoute = AppIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AppRoute,
 } as any)
+const AuthCallbackRoute = AuthCallbackRouteImport.update({
+  id: '/auth/callback',
+  path: '/auth/callback',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AppUploadRoute = AppUploadRouteImport.update({
   id: '/upload',
   path: '/upload',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppSubmissionsRoute = AppSubmissionsRouteImport.update({
+  id: '/submissions',
+  path: '/submissions',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppSignInRoute = AppSignInRouteImport.update({
+  id: '/sign-in',
+  path: '/sign-in',
   getParentRoute: () => AppRoute,
 } as any)
 const AppPricingRoute = AppPricingRouteImport.update({
@@ -43,6 +62,11 @@ const AppPricingRoute = AppPricingRouteImport.update({
 const AppModelsRoute = AppModelsRouteImport.update({
   id: '/models',
   path: '/models',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppLogoutRoute = AppLogoutRouteImport.update({
+  id: '/logout',
+  path: '/logout',
   getParentRoute: () => AppRoute,
 } as any)
 const AppLeaderboardRoute = AppLeaderboardRouteImport.update({
@@ -82,9 +106,13 @@ export interface FileRoutesByFullPath {
   '/blog': typeof AppBlogRoute
   '/docs': typeof AppDocsRoute
   '/leaderboard': typeof AppLeaderboardRoute
+  '/logout': typeof AppLogoutRoute
   '/models': typeof AppModelsRouteWithChildren
   '/pricing': typeof AppPricingRoute
+  '/sign-in': typeof AppSignInRoute
+  '/submissions': typeof AppSubmissionsRoute
   '/upload': typeof AppUploadRoute
+  '/auth/callback': typeof AuthCallbackRoute
   '/audit/$id': typeof AppAuditIdRoute
   '/models/$id': typeof AppModelsIdRoute
 }
@@ -93,9 +121,13 @@ export interface FileRoutesByTo {
   '/blog': typeof AppBlogRoute
   '/docs': typeof AppDocsRoute
   '/leaderboard': typeof AppLeaderboardRoute
+  '/logout': typeof AppLogoutRoute
   '/models': typeof AppModelsRouteWithChildren
   '/pricing': typeof AppPricingRoute
+  '/sign-in': typeof AppSignInRoute
+  '/submissions': typeof AppSubmissionsRoute
   '/upload': typeof AppUploadRoute
+  '/auth/callback': typeof AuthCallbackRoute
   '/': typeof AppIndexRoute
   '/audit/$id': typeof AppAuditIdRoute
   '/models/$id': typeof AppModelsIdRoute
@@ -107,9 +139,13 @@ export interface FileRoutesById {
   '/_app/blog': typeof AppBlogRoute
   '/_app/docs': typeof AppDocsRoute
   '/_app/leaderboard': typeof AppLeaderboardRoute
+  '/_app/logout': typeof AppLogoutRoute
   '/_app/models': typeof AppModelsRouteWithChildren
   '/_app/pricing': typeof AppPricingRoute
+  '/_app/sign-in': typeof AppSignInRoute
+  '/_app/submissions': typeof AppSubmissionsRoute
   '/_app/upload': typeof AppUploadRoute
+  '/auth/callback': typeof AuthCallbackRoute
   '/_app/': typeof AppIndexRoute
   '/_app/audit/$id': typeof AppAuditIdRoute
   '/_app/models/$id': typeof AppModelsIdRoute
@@ -122,9 +158,13 @@ export interface FileRouteTypes {
     | '/blog'
     | '/docs'
     | '/leaderboard'
+    | '/logout'
     | '/models'
     | '/pricing'
+    | '/sign-in'
+    | '/submissions'
     | '/upload'
+    | '/auth/callback'
     | '/audit/$id'
     | '/models/$id'
   fileRoutesByTo: FileRoutesByTo
@@ -133,9 +173,13 @@ export interface FileRouteTypes {
     | '/blog'
     | '/docs'
     | '/leaderboard'
+    | '/logout'
     | '/models'
     | '/pricing'
+    | '/sign-in'
+    | '/submissions'
     | '/upload'
+    | '/auth/callback'
     | '/'
     | '/audit/$id'
     | '/models/$id'
@@ -146,9 +190,13 @@ export interface FileRouteTypes {
     | '/_app/blog'
     | '/_app/docs'
     | '/_app/leaderboard'
+    | '/_app/logout'
     | '/_app/models'
     | '/_app/pricing'
+    | '/_app/sign-in'
+    | '/_app/submissions'
     | '/_app/upload'
+    | '/auth/callback'
     | '/_app/'
     | '/_app/audit/$id'
     | '/_app/models/$id'
@@ -156,6 +204,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   AppRoute: typeof AppRouteWithChildren
+  AuthCallbackRoute: typeof AuthCallbackRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -174,11 +223,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppIndexRouteImport
       parentRoute: typeof AppRoute
     }
+    '/auth/callback': {
+      id: '/auth/callback'
+      path: '/auth/callback'
+      fullPath: '/auth/callback'
+      preLoaderRoute: typeof AuthCallbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_app/upload': {
       id: '/_app/upload'
       path: '/upload'
       fullPath: '/upload'
       preLoaderRoute: typeof AppUploadRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/submissions': {
+      id: '/_app/submissions'
+      path: '/submissions'
+      fullPath: '/submissions'
+      preLoaderRoute: typeof AppSubmissionsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/sign-in': {
+      id: '/_app/sign-in'
+      path: '/sign-in'
+      fullPath: '/sign-in'
+      preLoaderRoute: typeof AppSignInRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/pricing': {
@@ -193,6 +263,13 @@ declare module '@tanstack/react-router' {
       path: '/models'
       fullPath: '/models'
       preLoaderRoute: typeof AppModelsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/logout': {
+      id: '/_app/logout'
+      path: '/logout'
+      fullPath: '/logout'
+      preLoaderRoute: typeof AppLogoutRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/leaderboard': {
@@ -257,8 +334,11 @@ interface AppRouteChildren {
   AppBlogRoute: typeof AppBlogRoute
   AppDocsRoute: typeof AppDocsRoute
   AppLeaderboardRoute: typeof AppLeaderboardRoute
+  AppLogoutRoute: typeof AppLogoutRoute
   AppModelsRoute: typeof AppModelsRouteWithChildren
   AppPricingRoute: typeof AppPricingRoute
+  AppSignInRoute: typeof AppSignInRoute
+  AppSubmissionsRoute: typeof AppSubmissionsRoute
   AppUploadRoute: typeof AppUploadRoute
   AppIndexRoute: typeof AppIndexRoute
   AppAuditIdRoute: typeof AppAuditIdRoute
@@ -269,8 +349,11 @@ const AppRouteChildren: AppRouteChildren = {
   AppBlogRoute: AppBlogRoute,
   AppDocsRoute: AppDocsRoute,
   AppLeaderboardRoute: AppLeaderboardRoute,
+  AppLogoutRoute: AppLogoutRoute,
   AppModelsRoute: AppModelsRouteWithChildren,
   AppPricingRoute: AppPricingRoute,
+  AppSignInRoute: AppSignInRoute,
+  AppSubmissionsRoute: AppSubmissionsRoute,
   AppUploadRoute: AppUploadRoute,
   AppIndexRoute: AppIndexRoute,
   AppAuditIdRoute: AppAuditIdRoute,
@@ -280,6 +363,7 @@ const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   AppRoute: AppRouteWithChildren,
+  AuthCallbackRoute: AuthCallbackRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

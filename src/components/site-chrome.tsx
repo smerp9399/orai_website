@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { Link } from "@tanstack/react-router";
+import { Link, useRouteContext } from "@tanstack/react-router";
 import { Github, Shield } from "lucide-react";
 
 import { getGitHubStars } from "@/lib/api/github.functions";
@@ -24,7 +24,11 @@ function GitHubStarsLink() {
       target="_blank"
       rel="noopener noreferrer"
       className="inline-flex items-center gap-2 rounded-lg border border-border bg-muted/80 px-3 py-2 text-sm font-medium text-foreground shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)] ring-1 ring-sky-500/40 transition-colors hover:bg-muted"
-      aria-label={stars != null ? `Star ORAI on GitHub (${formatStarCount(stars)} stars)` : "Star ORAI on GitHub"}
+      aria-label={
+        stars != null
+          ? `Star ORAI on GitHub (${formatStarCount(stars)} stars)`
+          : "Star ORAI on GitHub"
+      }
     >
       <Github className="h-4 w-4" />
       <span className="tabular-nums">{stars != null ? formatStarCount(stars) : "GitHub"}</span>
@@ -33,6 +37,8 @@ function GitHubStarsLink() {
 }
 
 export function SiteHeader() {
+  const { user } = useRouteContext({ from: "__root__" });
+
   return (
     <header className="sticky top-0 z-40 bg-background/80 backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-6">
@@ -44,33 +50,78 @@ export function SiteHeader() {
         </Link>
 
         <nav className="hidden items-center gap-7 text-sm font-medium text-muted-foreground md:flex">
-          <Link to="/leaderboard" className="transition-colors hover:text-[#3b5bff]" activeProps={{ className: "text-foreground" }}>
+          <Link
+            to="/leaderboard"
+            className="transition-colors hover:text-[#3b5bff]"
+            activeProps={{ className: "text-foreground" }}
+          >
             Leaderboard
           </Link>
-          <Link to="/docs" className="transition-colors hover:text-[#3b5bff]" activeProps={{ className: "text-foreground" }}>
+          <Link
+            to="/docs"
+            className="transition-colors hover:text-[#3b5bff]"
+            activeProps={{ className: "text-foreground" }}
+          >
             Methodology
           </Link>
-          <Link to="/pricing" className="transition-colors hover:text-[#3b5bff]" activeProps={{ className: "text-foreground" }}>
+          <Link
+            to="/pricing"
+            className="transition-colors hover:text-[#3b5bff]"
+            activeProps={{ className: "text-foreground" }}
+          >
             Pricing
           </Link>
-          <Link to="/blog" className="transition-colors hover:text-[#3b5bff]" activeProps={{ className: "text-foreground" }}>
+          <Link
+            to="/blog"
+            className="transition-colors hover:text-[#3b5bff]"
+            activeProps={{ className: "text-foreground" }}
+          >
             Blog
           </Link>
-          <Link to="/about" className="transition-colors hover:text-[#3b5bff]" activeProps={{ className: "text-foreground" }}>
+          <Link
+            to="/about"
+            className="transition-colors hover:text-[#3b5bff]"
+            activeProps={{ className: "text-foreground" }}
+          >
             About
           </Link>
+          {user ? (
+            <Link
+              to="/submissions"
+              className="transition-colors hover:text-[#3b5bff]"
+              activeProps={{ className: "text-foreground" }}
+            >
+              My submissions
+            </Link>
+          ) : null}
         </nav>
 
         <div className="flex items-center gap-3">
           <GitHubStarsLink />
+          {user ? (
+            <>
+              <span className="hidden max-w-[10rem] truncate text-sm text-muted-foreground sm:inline">
+                {user.email ?? "Signed in"}
+              </span>
+              <Link
+                to="/logout"
+                className="hidden text-sm font-medium text-muted-foreground transition-colors hover:text-foreground sm:inline-flex"
+              >
+                Sign out
+              </Link>
+            </>
+          ) : (
+            <Link
+              to="/sign-in"
+              search={{ next: "/upload" }}
+              className="hidden text-sm font-medium text-muted-foreground transition-colors hover:text-foreground sm:inline-flex"
+            >
+              Sign in
+            </Link>
+          )}
           <Link
-            to="/upload"
-            className="hidden text-sm font-medium text-muted-foreground transition-colors hover:text-foreground sm:inline-flex"
-          >
-            Sign in
-          </Link>
-          <Link
-            to="/upload"
+            to={user ? "/upload" : "/sign-in"}
+            search={user ? undefined : { next: "/upload" }}
             className="inline-flex items-center rounded-md bg-[var(--neon-blue)] px-3.5 py-2 text-sm font-semibold text-white transition-opacity hover:opacity-90"
           >
             Submit your model
@@ -93,13 +144,32 @@ export function SiteFooter() {
             <span className="font-bold tracking-tight">ORAI</span>
           </div>
           <p className="mt-4 max-w-sm font-pretendard text-sm text-muted-foreground">
-            Independent audits for responsible AI. We score models on deception, fairness, sociotechnical risk,
-            regulatory, transparency, and privacy, so you don&apos;t have to take anyone&apos;s word for it.
+            Independent audits for responsible AI. We score models on deception, fairness,
+            sociotechnical risk, regulatory, transparency, and privacy, so you don&apos;t have to
+            take anyone&apos;s word for it.
           </p>
         </div>
-        <FooterCol title="Product" links={[["Leaderboard", "/leaderboard"], ["Submit", "/upload"]]} />
-        <FooterCol title="Resources" links={[["Methodology", "/docs"], ["About", "/about"]]} />
-        <FooterCol title="Legal" links={[["Privacy", "/about"], ["Terms", "/about"]]} />
+        <FooterCol
+          title="Product"
+          links={[
+            ["Leaderboard", "/leaderboard"],
+            ["Submit", "/upload"],
+          ]}
+        />
+        <FooterCol
+          title="Resources"
+          links={[
+            ["Methodology", "/docs"],
+            ["About", "/about"],
+          ]}
+        />
+        <FooterCol
+          title="Legal"
+          links={[
+            ["Privacy", "/about"],
+            ["Terms", "/about"],
+          ]}
+        />
       </div>
       <div className="border-t border-border">
         <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-2 px-6 py-5 text-xs text-muted-foreground sm:flex-row sm:items-center">

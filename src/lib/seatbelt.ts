@@ -19,6 +19,7 @@ export type AuditPhase =
 
 export type AuditRecord = {
   id: string;
+  userId?: string;
   createdAt: string;
   modelName: string;
   organization: string;

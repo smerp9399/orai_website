@@ -1,13 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import {
-  ArrowLeft,
-  CheckCircle2,
-  Copy,
-  ExternalLink,
-  Loader2,
-  Terminal,
-} from "lucide-react";
+import { ArrowLeft, CheckCircle2, Copy, ExternalLink, Loader2, Terminal } from "lucide-react";
 
 import { getAudit } from "@/lib/api/audit.functions";
 import {
@@ -45,7 +38,6 @@ const PHASE_ORDER: AuditPhase[] = [
 ];
 
 function AuditReportPage() {
-  const { id } = Route.useParams();
   const { audit: initialAudit } = Route.useLoaderData();
   const navigate = useNavigate();
   const [audit, setAudit] = useState<AuditRecord | null>(initialAudit);
@@ -53,20 +45,14 @@ function AuditReportPage() {
   const [phaseIndex, setPhaseIndex] = useState(0);
 
   useEffect(() => {
-    if (!initialAudit) {
-      const cached = sessionStorage.getItem(`audit:${id}`);
-      if (cached) setAudit(JSON.parse(cached) as AuditRecord);
-    }
-  }, [initialAudit, id]);
+    setAudit(initialAudit);
+  }, [initialAudit]);
 
   useEffect(() => {
     if (!audit || audit.status === "awaiting_runner" || audit.status === "complete") return;
 
     const timer = window.setInterval(() => {
-      setPhaseIndex((current) => {
-        const next = Math.min(current + 1, PHASE_ORDER.length - 1);
-        return next;
-      });
+      setPhaseIndex((current) => Math.min(current + 1, PHASE_ORDER.length - 1));
     }, 1800);
 
     return () => window.clearInterval(timer);
@@ -85,7 +71,7 @@ function AuditReportPage() {
       <div className="mx-auto max-w-xl px-6 py-24 text-center">
         <h1 className="text-2xl font-bold">Audit not found</h1>
         <p className="mt-2 text-muted-foreground">
-          This report may have expired or was created in another browser session.
+          This report doesn&apos;t exist, is private, or you don&apos;t have access.
         </p>
         <Link to="/upload" className="mt-6 inline-block text-sm font-medium hover:underline">
           Start a new audit
@@ -106,12 +92,20 @@ function AuditReportPage() {
 
   return (
     <div className="mx-auto max-w-4xl px-6 py-12">
-      <Link
-        to="/upload"
-        className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
-      >
-        <ArrowLeft className="h-4 w-4" /> New submission
-      </Link>
+      <div className="flex flex-wrap items-center gap-4">
+        <Link
+          to="/upload"
+          className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
+        >
+          <ArrowLeft className="h-4 w-4" /> New submission
+        </Link>
+        <Link
+          to="/submissions"
+          className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
+        >
+          My submissions
+        </Link>
+      </div>
 
       <div className="mt-6 flex flex-wrap items-start justify-between gap-4">
         <div>
@@ -139,7 +133,7 @@ function AuditReportPage() {
         </div>
         <div className="rounded-lg border border-border bg-muted/40 px-4 py-3 text-sm">
           <div className="text-xs uppercase tracking-wider text-muted-foreground">Report ID</div>
-          <div className="mt-1 font-mono font-semibold">{audit.id}</div>
+          <div className="mt-1 font-mono text-xs font-semibold">{audit.id}</div>
         </div>
       </div>
 
@@ -156,7 +150,12 @@ function AuditReportPage() {
             </h2>
             <p className="text-sm text-muted-foreground">
               Audits run through the open-source{" "}
-              <a href={SEATBELT_PYPI_URL} target="_blank" rel="noopener noreferrer" className="underline">
+              <a
+                href={SEATBELT_PYPI_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline"
+              >
                 seatbelt
               </a>{" "}
               library on PyPI — not on this website&apos;s server.
@@ -191,11 +190,12 @@ function AuditReportPage() {
       {!isRunning && (
         <>
           <div className="mt-8 rounded-2xl border border-amber-200 bg-amber-50 p-5 text-sm text-amber-950 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-100">
-            <strong>Why isn&apos;t this running automatically?</strong> ORAI does not execute 78B+ model
-            weights on Vercel. Large Hugging Face models like{" "}
-            <span className="font-mono">{audit.hfRepo ?? "your model"}</span> need a GPU machine or your
-            own inference endpoint. Seatbelt wraps any callable{" "}
-            <span className="font-mono">prompt → response</span> and produces the signed report locally.
+            <strong>Why isn&apos;t this running automatically?</strong> ORAI does not execute 78B+
+            model weights on Vercel. Large Hugging Face models like{" "}
+            <span className="font-mono">{audit.hfRepo ?? "your model"}</span> need a GPU machine or
+            your own inference endpoint. Seatbelt wraps any callable{" "}
+            <span className="font-mono">prompt → response</span> and produces the signed report
+            locally.
           </div>
 
           {audit.seatbeltCommand ? (
@@ -219,7 +219,8 @@ function AuditReportPage() {
               </pre>
               <p className="mt-4 text-xs text-background/70">
                 When the audit finishes, open <span className="font-mono">audit.md</span> or{" "}
-                <span className="font-mono">audit.json</span> from Seatbelt and attach it to this report ID.
+                <span className="font-mono">audit.json</span> from Seatbelt and attach it to this
+                report ID.
               </p>
             </div>
           ) : null}

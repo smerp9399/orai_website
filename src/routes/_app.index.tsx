@@ -256,6 +256,10 @@ function Home() {
                     &rdquo;
                   </span>
                 </p>
+                <footer className="mt-4 text-right text-sm">
+                  <span className="block">— Michelle Lee, MPH, MS</span>
+                  <span className="mt-1 block italic">Founding Engineer</span>
+                </footer>
               </blockquote>
             </div>
           </div>

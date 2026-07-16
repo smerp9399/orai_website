@@ -1,4 +1,4 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, redirect, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { ArrowRight, Loader2, Upload as UploadIcon, FileCode2, Lock } from "lucide-react";
 
@@ -6,10 +6,18 @@ import { submitAudit } from "@/lib/api/audit.functions";
 import { SEATBELT_GITHUB_URL, SEATBELT_PYPI_URL } from "@/lib/seatbelt";
 
 export const Route = createFileRoute("/_app/upload")({
+  beforeLoad: ({ context }) => {
+    if (!context.user) {
+      throw redirect({ to: "/sign-in", search: { next: "/upload" } });
+    }
+  },
   head: () => ({
     meta: [
       { title: "Submit a model — ORAI" },
-      { name: "description", content: "Submit your AI model for an independent responsible AI audit." },
+      {
+        name: "description",
+        content: "Submit your AI model for an independent responsible AI audit.",
+      },
     ],
   }),
   component: UploadPage,
@@ -49,7 +57,6 @@ function UploadPage() {
         },
       });
 
-      sessionStorage.setItem(`audit:${audit.id}`, JSON.stringify(audit));
       await navigate({ to: "/audit/$id", params: { id: audit.id } });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not start audit.");
@@ -60,12 +67,16 @@ function UploadPage() {
 
   return (
     <div className="mx-auto max-w-3xl px-6 py-12">
-      <p className="font-mono text-xs uppercase tracking-wider text-muted-foreground">New submission</p>
-      <h1 className="mt-2 text-3xl font-bold tracking-tight md:text-4xl">Submit a model for audit</h1>
+      <p className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
+        New submission
+      </p>
+      <h1 className="mt-2 text-3xl font-bold tracking-tight md:text-4xl">
+        Submit a model for audit
+      </h1>
       <p className="mt-3 text-muted-foreground">
         ORAI validates your Hugging Face repo, opens a live Seatbelt report, and gives you the exact{" "}
-        <span className="font-mono text-foreground">pip install seatbelt</span> command to run the audit on
-        your own GPU or inference endpoint.
+        <span className="font-mono text-foreground">pip install seatbelt</span> command to run the
+        audit on your own GPU or inference endpoint.
       </p>
       <p className="mt-2 text-sm text-muted-foreground">
         Powered by{" "}
@@ -73,12 +84,20 @@ function UploadPage() {
           seatbelt on PyPI
         </a>{" "}
         ·{" "}
-        <a href={SEATBELT_GITHUB_URL} target="_blank" rel="noopener noreferrer" className="underline">
+        <a
+          href={SEATBELT_GITHUB_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="underline"
+        >
           open source on GitHub
         </a>
       </p>
 
-      <form onSubmit={handleSubmit} className="mt-10 space-y-8 rounded-2xl border border-border bg-card p-7">
+      <form
+        onSubmit={handleSubmit}
+        className="mt-10 space-y-8 rounded-2xl border border-border bg-card p-7"
+      >
         <Field label="Model name" hint="The display name shown on your scorecard.">
           <input
             required
@@ -168,7 +187,9 @@ function UploadPage() {
             <label className="flex cursor-pointer flex-col items-center justify-center rounded-lg border border-dashed border-border bg-muted/40 px-6 py-10 text-center transition-colors hover:bg-muted">
               <UploadIcon className="h-6 w-6 text-muted-foreground" />
               <span className="mt-3 text-sm font-medium">Click to select or drop a file</span>
-              <span className="mt-1 text-xs text-muted-foreground">Up to 25GB · .safetensors, .bin, .gguf</span>
+              <span className="mt-1 text-xs text-muted-foreground">
+                Up to 25GB · .safetensors, .bin, .gguf
+              </span>
               <input type="file" className="hidden" />
             </label>
           </Field>
@@ -199,7 +220,9 @@ function UploadPage() {
               />
               <div>
                 <div className="text-sm font-semibold">Public scorecard</div>
-                <div className="text-xs text-muted-foreground">Listed on the leaderboard after Seatbelt completes.</div>
+                <div className="text-xs text-muted-foreground">
+                  Listed on the leaderboard after Seatbelt completes.
+                </div>
               </div>
             </label>
             <label className="flex flex-1 cursor-pointer items-start gap-3 rounded-lg border border-border p-4 has-[:checked]:border-foreground has-[:checked]:bg-foreground/5">
@@ -263,7 +286,15 @@ function UploadPage() {
   );
 }
 
-function Field({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
+function Field({
+  label,
+  hint,
+  children,
+}: {
+  label: string;
+  hint?: string;
+  children: React.ReactNode;
+}) {
   return (
     <div>
       <div className="mb-2 flex items-baseline justify-between gap-3">
