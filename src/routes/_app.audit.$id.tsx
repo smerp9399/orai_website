@@ -4,6 +4,7 @@ import { ArrowLeft, CheckCircle2, Copy, ExternalLink, Loader2, Terminal } from "
 
 import { getAudit } from "@/lib/api/audit.functions";
 import {
+  SEATBELT_COLAB_URL,
   SEATBELT_DIMENSIONS,
   SEATBELT_GITHUB_URL,
   SEATBELT_PYPI_URL,
@@ -233,6 +234,14 @@ function AuditReportPage() {
               className="inline-flex items-center gap-2 rounded-md bg-foreground px-4 py-2.5 text-sm font-semibold text-background hover:opacity-90"
             >
               Seatbelt on GitHub <ExternalLink className="h-4 w-4" />
+            </a>
+            <a
+              href={SEATBELT_COLAB_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 rounded-md border border-border px-4 py-2.5 text-sm font-semibold hover:bg-muted"
+            >
+              Open Colab demo <ExternalLink className="h-4 w-4" />
             </a>
             <a
               href={SEATBELT_PYPI_URL}

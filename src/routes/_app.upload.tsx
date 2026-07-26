@@ -3,7 +3,7 @@ import { useState } from "react";
 import { ArrowRight, Loader2, Upload as UploadIcon, FileCode2, Lock } from "lucide-react";
 
 import { submitAudit } from "@/lib/api/audit.functions";
-import { SEATBELT_GITHUB_URL, SEATBELT_PYPI_URL } from "@/lib/seatbelt";
+import { SEATBELT_COLAB_URL, SEATBELT_GITHUB_URL, SEATBELT_PYPI_URL } from "@/lib/seatbelt";
 
 export const Route = createFileRoute("/_app/upload")({
   beforeLoad: ({ context }) => {
@@ -91,6 +91,10 @@ function UploadPage() {
           className="underline"
         >
           open source on GitHub
+        </a>{" "}
+        ·{" "}
+        <a href={SEATBELT_COLAB_URL} target="_blank" rel="noopener noreferrer" className="underline">
+          Colab demo
         </a>
       </p>
 

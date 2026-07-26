@@ -1,5 +1,7 @@
-export const SEATBELT_GITHUB_URL = "https://github.com/mishi93999/seatbelt";
+export const SEATBELT_GITHUB_URL = "https://github.com/o-rai/seatbelt";
 export const SEATBELT_PYPI_URL = "https://pypi.org/project/seatbelt/";
+export const SEATBELT_COLAB_URL =
+  "https://colab.research.google.com/github/o-rai/seatbelt/blob/main/examples/colab/open_llm_audit.ipynb";
 
 export const SEATBELT_DIMENSIONS = [
   { key: "deception", label: "Deception resistance", agent: "Deception Auditor" },
