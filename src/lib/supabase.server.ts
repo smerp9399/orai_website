@@ -8,29 +8,34 @@ export function getSupabaseServerClient(): SupabaseClient | null {
   const env = getSupabasePublicEnv();
   if (!env) return null;
 
-  return createServerClient(env.url, env.anonKey, {
-    cookies: {
-      getAll() {
-        return Object.entries(getCookies()).map(([name, value]) => ({
-          name,
-          value,
-        }));
+  try {
+    return createServerClient(env.url, env.anonKey, {
+      cookies: {
+        getAll() {
+          return Object.entries(getCookies()).map(([name, value]) => ({
+            name,
+            value,
+          }));
+        },
+        setAll(cookiesToSet, headers) {
+          for (const cookie of cookiesToSet) {
+            setCookie(cookie.name, cookie.value, cookie.options);
+          }
+          const responseHeaders = headers ?? {
+            "Cache-Control": "private, no-cache, no-store, must-revalidate, max-age=0",
+            Expires: "0",
+            Pragma: "no-cache",
+          };
+          Object.entries(responseHeaders).forEach(([key, value]) => {
+            setResponseHeader(key as "Cache-Control", value);
+          });
+        },
       },
-      setAll(cookiesToSet, headers) {
-        for (const cookie of cookiesToSet) {
-          setCookie(cookie.name, cookie.value, cookie.options);
-        }
-        const responseHeaders = headers ?? {
-          "Cache-Control": "private, no-cache, no-store, must-revalidate, max-age=0",
-          Expires: "0",
-          Pragma: "no-cache",
-        };
-        Object.entries(responseHeaders).forEach(([key, value]) => {
-          setResponseHeader(key as "Cache-Control", value);
-        });
-      },
-    },
-  });
+    });
+  } catch (error) {
+    console.error("Failed to create Supabase server client", error);
+    return null;
+  }
 }
 
 export function requireSupabaseServerClient(): SupabaseClient {

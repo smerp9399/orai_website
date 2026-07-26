@@ -6,6 +6,11 @@
    - Enable **GitHub** and **Google**, and set each provider’s callback URL to the value Supabase shows (usually `https://<project-ref>.supabase.co/auth/v1/callback`).
 3. **Authentication → URL Configuration**
    - Site URL: `https://www.tryorai.com`
-   - Redirect URL: `https://www.tryorai.com/auth/callback`
+   - Redirect URLs (exact):
+     - `https://www.tryorai.com/auth/callback`
+     - `https://tryorai.com/auth/callback` (optional, if apex is used)
+   - Magic links must redirect to `/auth/callback`. If that URL isn’t allowlisted,
+     Supabase falls back to Site URL (`/`) and sign-in fails with `otp_expired`
+     after a reused/expired click.
 4. Run [`migrations/001_audits.sql`](./migrations/001_audits.sql) in the SQL editor.
 5. Copy env vars into `.env.local` (see [`.env.example`](../.env.example)) and into Vercel.

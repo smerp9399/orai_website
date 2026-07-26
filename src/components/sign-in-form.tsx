@@ -44,7 +44,9 @@ export function SignInForm({ next }: { next?: string }) {
         options: { emailRedirectTo: redirectTo },
       });
       if (otpError) throw otpError;
-      setMessage("Check your email for a magic link to finish signing in.");
+      setMessage(
+        "Check your email for a magic link. Open the newest link once — old or reused links expire.",
+      );
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not send magic link.");
     } finally {
