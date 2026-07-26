@@ -28,9 +28,9 @@ function SignInPage() {
   const { next, error } = Route.useSearch();
 
   return (
-    <div className="mx-auto max-w-md px-6 py-16">
+    <div className="mx-auto max-w-md px-6 py-16 font-pretendard">
       <p className="font-mono text-xs uppercase tracking-wider text-muted-foreground">Account</p>
-      <h1 className="mt-2 text-3xl font-bold tracking-tight">Sign in to ORAI</h1>
+      <h1 className="mt-2 font-sans text-3xl font-bold tracking-tight">Sign in to ORAI</h1>
       <p className="mt-3 text-sm text-muted-foreground">
         Track submissions, reopen audit reports, and keep your leaderboard history in one place.
       </p>

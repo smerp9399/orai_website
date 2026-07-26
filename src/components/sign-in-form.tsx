@@ -56,9 +56,8 @@ export function SignInForm({ next }: { next?: string }) {
     <>
       {!configured ? (
         <div className="mt-8 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950">
-          Supabase env vars are missing. Add <span className="font-mono">VITE_SUPABASE_URL</span>{" "}
-          and <span className="font-mono">VITE_SUPABASE_ANON_KEY</span> (see{" "}
-          <span className="font-mono">.env.example</span>).
+          Supabase env vars are missing. Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY (see
+          .env.example).
         </div>
       ) : null}
 

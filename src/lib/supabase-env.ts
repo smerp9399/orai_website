@@ -4,8 +4,12 @@ export type SupabasePublicEnv = {
 };
 
 export function getSupabasePublicEnv(): SupabasePublicEnv | null {
-  const url = import.meta.env.VITE_SUPABASE_URL as string | undefined;
-  const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
+  const url =
+    (import.meta.env.VITE_SUPABASE_URL as string | undefined) ||
+    (typeof process !== "undefined" ? process.env.VITE_SUPABASE_URL : undefined);
+  const anonKey =
+    (import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined) ||
+    (typeof process !== "undefined" ? process.env.VITE_SUPABASE_ANON_KEY : undefined);
   if (!url || !anonKey) return null;
   return { url, anonKey };
 }
@@ -21,19 +25,12 @@ export function requireSupabasePublicEnv(): SupabasePublicEnv {
 }
 
 export function getSiteUrl() {
-  const configured = import.meta.env.VITE_SITE_URL as string | undefined;
+  const configured =
+    (import.meta.env.VITE_SITE_URL as string | undefined) ||
+    (typeof process !== "undefined" ? process.env.VITE_SITE_URL : undefined);
   if (configured) return configured.replace(/\/+$/, "");
 
-  if (typeof window !== "undefined") {
-    return window.location.origin;
-  }
-
-  if (typeof process !== "undefined") {
-    const vercel = process.env.VERCEL_URL;
-    if (vercel) return `https://${vercel.replace(/\/+$/, "")}`;
-  }
-
-  return "http://localhost:3000";
+  return "https://www.tryorai.com";
 }
 
 export function getAuthCallbackUrl(next?: string) {
