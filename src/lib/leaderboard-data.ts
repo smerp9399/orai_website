@@ -14,6 +14,8 @@ export type LeaderboardEntry = {
   name: string;
   org: string;
   params: string;
+  /** Display date as `yyyy mm` (UTC). */
+  date: string;
   overall: number;
   status: LeaderboardStatus;
   scores: LeaderboardScores;
@@ -78,11 +80,22 @@ export function formatProbeScore(score: number | null | undefined) {
   return Number.isInteger(score) ? String(score) : score.toFixed(score < 1 ? 2 : 0);
 }
 
+export function formatLeaderboardDate(iso?: string | null): string {
+  if (!iso) return "—";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "—";
+  const year = d.getUTCFullYear();
+  const month = String(d.getUTCMonth() + 1).padStart(2, "0");
+  return `${year} ${month}`;
+}
+
 /** Map a verified audit row onto the leaderboard table shape. */
 export function auditToLeaderboardEntry(audit: {
   id: string;
   modelName: string;
   organization: string;
+  createdAt?: string;
+  verifiedAt?: string;
   overallScore?: number;
   overallVerdict?: string;
   scores?: LeaderboardScores;
@@ -102,6 +115,7 @@ export function auditToLeaderboardEntry(audit: {
     name: audit.modelName,
     org: audit.organization,
     params: paramsTag,
+    date: formatLeaderboardDate(audit.verifiedAt ?? audit.createdAt),
     overall: audit.overallScore,
     status,
     scores: audit.scores,

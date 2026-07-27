@@ -55,9 +55,6 @@ function Leaderboard() {
         Models ranked by Seatbelt scores from the trusted ORAI runner. Public submissions must use a
         Hugging Face model pointer, user-uploaded JSON is never accepted due to contamination
         concerns.
-        {entries.length > 0
-          ? ` Showing ${entries.length} verified result${entries.length === 1 ? "" : "s"}.`
-          : " No verified public audits yet."}
       </p>
 
       <LeaderboardSummaryTable className="mt-10" entries={entries} />
