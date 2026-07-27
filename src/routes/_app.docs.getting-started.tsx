@@ -55,7 +55,7 @@ report.save("audit.md")
 
 ## Running through ORAI
 
-Submit a model at /upload. ORAI checks the Hugging Face repo, opens a live report, and shows the Seatbelt command to run locally.
+Submit a Hugging Face model at /upload. ORAI queues it for the trusted Seatbelt runner (GitHub Action), which calls the model pointer and writes verified scores to your live report and the public leaderboard.
 `;
 
 export const Route = createFileRoute("/_app/docs/getting-started")({

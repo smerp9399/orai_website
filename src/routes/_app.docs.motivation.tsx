@@ -20,7 +20,7 @@ When teams ship LLMs and SLMs into hiring, support, finance, or healthcare, self
 
 ## How ORAI uses it
 
-Submit a model on tryorai.com. We check the source, open a live report page, and give you the Seatbelt command to run the audit on your own GPU or API endpoint.
+Submit a Hugging Face model on tryorai.com. ORAI queues a trusted Seatbelt runner against that pointer and writes verified scores to your report and the leaderboard.
 `;
 
 export const Route = createFileRoute("/_app/docs/motivation")({
