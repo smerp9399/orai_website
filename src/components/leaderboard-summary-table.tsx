@@ -15,7 +15,7 @@ import { cn } from "@/lib/utils";
 
 type Dimension = (typeof LEADERBOARD_DIMENSIONS)[number];
 
-type SortKey = "name" | "params" | "org" | "date" | "overall" | "status" | keyof LeaderboardScores;
+type SortKey = "name" | "org" | "date" | "overall" | "status" | keyof LeaderboardScores;
 type SortDir = "asc" | "desc";
 
 type LeaderboardSummaryTableProps = {
@@ -43,10 +43,6 @@ function compareEntries(a: LeaderboardEntry, b: LeaderboardEntry, key: SortKey, 
     case "name":
       left = a.name.toLowerCase();
       right = b.name.toLowerCase();
-      break;
-    case "params":
-      left = a.params.toLowerCase();
-      right = b.params.toLowerCase();
       break;
     case "org":
       left = a.org.toLowerCase();
@@ -142,7 +138,7 @@ export function LeaderboardSummaryTable({
     }
     setSortKey(key);
     // Scores default to high→low; names/orgs default A→Z.
-    setSortDir(key === "name" || key === "params" || key === "org" ? "asc" : "desc");
+    setSortDir(key === "name" || key === "org" ? "asc" : "desc");
   }
 
   const sorted = useMemo(() => {
@@ -189,14 +185,6 @@ export function LeaderboardSummaryTable({
                 dir={sortDir}
                 onSort={handleSort}
                 className={cn(headPad, !compact && "sticky left-0 z-10 bg-muted/40")}
-              />
-              <SortableHeader
-                label="Params"
-                sortKey="params"
-                activeKey={sortKey}
-                dir={sortDir}
-                onSort={handleSort}
-                className={headPad}
               />
               <SortableHeader
                 label="Org"
@@ -348,15 +336,6 @@ function SummaryRow({
             </Link>
           )}
         </div>
-      </td>
-      <td
-        className={cn(
-          cell,
-          "truncate tabular-nums text-muted-foreground",
-          compact ? "text-[10px]" : "text-xs",
-        )}
-      >
-        {entry.params}
       </td>
       <td className={cn(cell, "truncate text-muted-foreground", compact && "text-xs")}>
         {entry.org}
