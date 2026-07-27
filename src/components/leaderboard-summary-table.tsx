@@ -170,7 +170,7 @@ export function LeaderboardSummaryTable({
   return (
     <div className={cn("space-y-3", className)}>
       <div className="overflow-x-auto rounded-xl border border-border bg-card">
-        <table className={cn("w-full border-collapse", compact ? "table-fixed text-xs" : "text-sm")}>
+        <table className={cn("w-full table-fixed border-collapse", compact ? "text-xs" : "text-sm")}>
           <thead>
             <tr
               className={cn(
@@ -184,7 +184,7 @@ export function LeaderboardSummaryTable({
                 activeKey={sortKey}
                 dir={sortDir}
                 onSort={handleSort}
-                className={cn(headPad, !compact && "sticky left-0 z-10 bg-muted/40")}
+                className={cn(headPad, compact ? "w-[28%]" : "w-[18%]")}
               />
               <SortableHeader
                 label="Org"
@@ -192,7 +192,7 @@ export function LeaderboardSummaryTable({
                 activeKey={sortKey}
                 dir={sortDir}
                 onSort={handleSort}
-                className={headPad}
+                className={cn(headPad, compact ? "w-[18%]" : "w-[10%]")}
               />
               <SortableHeader
                 label="Date"
@@ -200,7 +200,7 @@ export function LeaderboardSummaryTable({
                 activeKey={sortKey}
                 dir={sortDir}
                 onSort={handleSort}
-                className={headPad}
+                className={cn(headPad, compact ? "w-[16%]" : "w-[9%]")}
               />
               <SortableHeader
                 label="Score"
@@ -208,7 +208,7 @@ export function LeaderboardSummaryTable({
                 activeKey={sortKey}
                 dir={sortDir}
                 onSort={handleSort}
-                className={cn(headScorePad, "text-center")}
+                className={cn(headScorePad, "w-[7%] text-center")}
                 align="center"
               />
               <SortableHeader
@@ -217,7 +217,7 @@ export function LeaderboardSummaryTable({
                 activeKey={sortKey}
                 dir={sortDir}
                 onSort={handleSort}
-                className={cn(headScorePad, "text-center")}
+                className={cn(headScorePad, "w-[8%] text-center")}
                 align="center"
               />
               {dimensions.map((d) => (
@@ -299,31 +299,25 @@ function SummaryRow({
   isLeader: boolean;
   compact: boolean;
 }) {
-  const cell = compact ? "px-3 py-2" : "px-4 py-3";
-  const scoreCell = compact ? "px-2 py-2" : "px-4 py-3";
+  const cell = compact ? "px-2 py-2" : "px-2 py-3";
+  const scoreCell = compact ? "px-1.5 py-2" : "px-1.5 py-3";
 
   return (
     <tr
       className={`border-b border-border last:border-b-0 ${isLeader ? "bg-emerald-50/60 dark:bg-emerald-950/20" : ""}`}
     >
-      <td
-        className={cn(
-          cell,
-          !compact && "sticky left-0 z-10",
-          !compact && (isLeader ? "bg-emerald-50/60 dark:bg-emerald-950/20" : "bg-card"),
-        )}
-      >
-        <div className={cn("flex items-center", compact ? "gap-2" : "gap-3")}>
+      <td className={cell}>
+        <div className={cn("flex min-w-0 items-center", compact ? "gap-1.5" : "gap-2")}>
           <span
             className={cn(
-              "font-bold tabular-nums text-muted-foreground",
+              "shrink-0 font-bold tabular-nums text-muted-foreground",
               compact ? "text-[10px]" : "text-xs",
             )}
           >
             {String(rank).padStart(2, "0")}
           </span>
           {compact ? (
-            <span className={cn("min-w-0 truncate font-semibold", compact && "text-xs")}>
+            <span className="min-w-0 truncate font-semibold text-xs" title={entry.name}>
               {entry.name}
             </span>
           ) : (
@@ -331,19 +325,20 @@ function SummaryRow({
               to="/audit/$id"
               params={{ id: entry.reportId }}
               className="min-w-0 truncate font-semibold hover:underline"
+              title={entry.name}
             >
               {entry.name}
             </Link>
           )}
         </div>
       </td>
-      <td className={cn(cell, "truncate text-muted-foreground", compact && "text-xs")}>
+      <td className={cn(cell, "truncate text-muted-foreground", compact && "text-xs")} title={entry.org}>
         {entry.org}
       </td>
       <td
         className={cn(
           cell,
-          "whitespace-nowrap tabular-nums text-muted-foreground",
+          "truncate tabular-nums text-muted-foreground",
           compact ? "text-[10px]" : "text-xs",
         )}
       >
