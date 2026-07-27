@@ -3,10 +3,13 @@ import { z } from "zod";
 
 import { requireUser } from "../auth.server";
 import { auditRecordToInsert, rowToAuditRecord, type AuditRow } from "../audits";
+import { assertFreeTierAllowsAudit, getFreeTierUsageForUser } from "../free-tier";
+import { dispatchSeatbeltRunner } from "../runner";
 import {
   auditReportPath,
   buildSeatbeltSnippet,
   parseHuggingFaceRepo,
+  RUNNER_PROBE_BUDGET,
   type AuditRecord,
 } from "../seatbelt";
 import { requireSupabaseServerClient } from "../supabase.server";
@@ -34,11 +37,19 @@ async function fetchHuggingFaceMeta(repoId: string) {
   return (await response.json()) as AuditRecord["hfMeta"];
 }
 
+export const getFreeTierUsage = createServerFn({ method: "GET" }).handler(async () => {
+  const user = await requireUser();
+  const supabase = requireSupabaseServerClient();
+  return getFreeTierUsageForUser(supabase, user.id);
+});
+
 export const submitAudit = createServerFn({ method: "POST" })
   .inputValidator(submitAuditInput)
   .handler(async ({ data }) => {
     const user = await requireUser();
     const supabase = requireSupabaseServerClient();
+
+    await assertFreeTierAllowsAudit(supabase, user.id);
 
     let hfRepo: string | undefined;
     let hfMeta: AuditRecord["hfMeta"] = undefined;
@@ -58,6 +69,13 @@ export const submitAudit = createServerFn({ method: "POST" })
       throw new Error("Enter a valid S3 signed URL.");
     }
 
+    if (data.visibility === "public" && data.source !== "hf") {
+      throw new Error(
+        "Public leaderboard submissions require a Hugging Face model pointer. Use private for S3/file.",
+      );
+    }
+
+    // Only HF pointers are eligible for the trusted runner / leaderboard path.
     const status = hfRepo ? "queued" : "awaiting_runner";
     const record: AuditRecord = {
       id: crypto.randomUUID(),
@@ -75,6 +93,8 @@ export const submitAudit = createServerFn({ method: "POST" })
       hfMeta,
       seatbeltCommand: hfRepo ? buildSeatbeltSnippet(hfRepo, data.task) : "",
       reportUrl: "",
+      probeBudget: hfRepo ? RUNNER_PROBE_BUDGET : undefined,
+      modelRevision: typeof hfMeta?.sha === "string" ? hfMeta.sha : undefined,
     };
     record.reportUrl = auditReportPath(record.id);
 
@@ -86,6 +106,10 @@ export const submitAudit = createServerFn({ method: "POST" })
 
     if (error || !inserted) {
       throw new Error(error?.message ?? "Could not save submission.");
+    }
+
+    if (hfRepo) {
+      await dispatchSeatbeltRunner(inserted.id as string);
     }
 
     return rowToAuditRecord(inserted as AuditRow);
@@ -117,6 +141,24 @@ export const listMyAudits = createServerFn({ method: "GET" }).handler(async () =
     .select("*")
     .eq("user_id", user.id)
     .order("created_at", { ascending: false });
+
+  if (error) {
+    throw new Error(error.message);
+  }
+
+  return (data as AuditRow[] | null)?.map(rowToAuditRecord) ?? [];
+});
+
+export const listVerifiedLeaderboard = createServerFn({ method: "GET" }).handler(async () => {
+  const supabase = requireSupabaseServerClient();
+  const { data, error } = await supabase
+    .from("audits")
+    .select("*")
+    .eq("visibility", "public")
+    .eq("status", "complete")
+    .not("verified_at", "is", null)
+    .order("overall_score", { ascending: false })
+    .limit(100);
 
   if (error) {
     throw new Error(error.message);

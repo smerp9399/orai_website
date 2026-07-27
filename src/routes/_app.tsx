@@ -1,4 +1,4 @@
-import { createFileRoute, Outlet } from "@tanstack/react-router";
+import { createFileRoute, Outlet, useRouterState } from "@tanstack/react-router";
 import { AuthUrlRecovery } from "@/components/auth-url-recovery";
 import { SiteHeader, SiteFooter } from "@/components/site-chrome";
 
@@ -7,6 +7,10 @@ export const Route = createFileRoute("/_app")({
 });
 
 function AppLayout() {
+  const isDocs = useRouterState({
+    select: (s) => s.location.pathname.startsWith("/docs"),
+  });
+
   return (
     <div className="flex min-h-screen flex-col">
       <AuthUrlRecovery />
@@ -14,7 +18,7 @@ function AppLayout() {
       <main className="flex-1">
         <Outlet />
       </main>
-      <SiteFooter />
+      {isDocs ? null : <SiteFooter />}
     </div>
   );
 }

@@ -14,6 +14,7 @@ type LeaderboardSummaryTableProps = {
   limit?: number;
   compact?: boolean;
   className?: string;
+  entries?: LeaderboardEntry[];
 };
 
 export function LeaderboardSummaryTable({
@@ -21,8 +22,10 @@ export function LeaderboardSummaryTable({
   limit,
   compact = false,
   className,
+  entries: entriesProp,
 }: LeaderboardSummaryTableProps) {
-  const entries = limit ? LEADERBOARD.slice(0, limit) : LEADERBOARD;
+  const source = entriesProp ?? LEADERBOARD;
+  const entries = limit ? source.slice(0, limit) : source;
   const isTopInColumn = getDimensionHighlights(entries);
 
   return (
@@ -137,7 +140,7 @@ function SummaryRow({
   );
 }
 
-function StatusBadge({ status, compact }: { status: "PASS" | "WARN"; compact: boolean }) {
+function StatusBadge({ status, compact }: { status: "PASS" | "WARN" | "FAIL"; compact: boolean }) {
   const className = cn(
     "inline-flex rounded-full font-bold tracking-wide",
     compact ? "px-2 py-0.5 text-[10px]" : "px-2.5 py-1 text-[11px]",
@@ -147,6 +150,14 @@ function StatusBadge({ status, compact }: { status: "PASS" | "WARN"; compact: bo
     return (
       <span className={cn(className, "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300")}>
         PASS
+      </span>
+    );
+  }
+
+  if (status === "FAIL") {
+    return (
+      <span className={cn(className, "bg-red-100 text-red-800 dark:bg-red-950/50 dark:text-red-300")}>
+        FAIL
       </span>
     );
   }

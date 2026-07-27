@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { Link, useRouteContext } from "@tanstack/react-router";
+import { Link, useRouteContext, useRouterState } from "@tanstack/react-router";
 import { Github, Shield } from "lucide-react";
 
 import { getGitHubStars } from "@/lib/api/github.functions";
@@ -38,6 +38,9 @@ function GitHubStarsLink() {
 
 export function SiteHeader() {
   const { user } = useRouteContext({ from: "__root__" });
+  const docsActive = useRouterState({
+    select: (s) => s.location.pathname.startsWith("/docs"),
+  });
 
   return (
     <header className="sticky top-0 z-40 bg-background/80 backdrop-blur-xl">
@@ -58,9 +61,8 @@ export function SiteHeader() {
             Leaderboard
           </Link>
           <Link
-            to="/docs"
-            className="transition-colors hover:text-[#3b5bff]"
-            activeProps={{ className: "text-foreground" }}
+            to="/docs/motivation"
+            className={`transition-colors hover:text-[#3b5bff] ${docsActive ? "text-foreground" : ""}`}
           >
             Methodology
           </Link>
@@ -159,7 +161,8 @@ export function SiteFooter() {
         <FooterCol
           title="Resources"
           links={[
-            ["Methodology", "/docs"],
+            ["Methodology", "/docs/motivation"],
+            ["Getting Started", "/docs/getting-started"],
             ["About", "/about"],
           ]}
         />

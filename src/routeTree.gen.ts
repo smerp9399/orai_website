@@ -23,6 +23,9 @@ import { Route as AppDocsRouteImport } from './routes/_app.docs'
 import { Route as AppBlogRouteImport } from './routes/_app.blog'
 import { Route as AppAboutRouteImport } from './routes/_app.about'
 import { Route as AppModelsIdRouteImport } from './routes/_app.models.$id'
+import { Route as AppDocsTutorialsRouteImport } from './routes/_app.docs.tutorials'
+import { Route as AppDocsMotivationRouteImport } from './routes/_app.docs.motivation'
+import { Route as AppDocsGettingStartedRouteImport } from './routes/_app.docs.getting-started'
 import { Route as AppAuditIdRouteImport } from './routes/_app.audit.$id'
 
 const AppRoute = AppRouteImport.update({
@@ -94,6 +97,21 @@ const AppModelsIdRoute = AppModelsIdRouteImport.update({
   path: '/$id',
   getParentRoute: () => AppModelsRoute,
 } as any)
+const AppDocsTutorialsRoute = AppDocsTutorialsRouteImport.update({
+  id: '/tutorials',
+  path: '/tutorials',
+  getParentRoute: () => AppDocsRoute,
+} as any)
+const AppDocsMotivationRoute = AppDocsMotivationRouteImport.update({
+  id: '/motivation',
+  path: '/motivation',
+  getParentRoute: () => AppDocsRoute,
+} as any)
+const AppDocsGettingStartedRoute = AppDocsGettingStartedRouteImport.update({
+  id: '/getting-started',
+  path: '/getting-started',
+  getParentRoute: () => AppDocsRoute,
+} as any)
 const AppAuditIdRoute = AppAuditIdRouteImport.update({
   id: '/audit/$id',
   path: '/audit/$id',
@@ -104,7 +122,7 @@ export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
   '/about': typeof AppAboutRoute
   '/blog': typeof AppBlogRoute
-  '/docs': typeof AppDocsRoute
+  '/docs': typeof AppDocsRouteWithChildren
   '/leaderboard': typeof AppLeaderboardRoute
   '/logout': typeof AppLogoutRoute
   '/models': typeof AppModelsRouteWithChildren
@@ -114,12 +132,15 @@ export interface FileRoutesByFullPath {
   '/upload': typeof AppUploadRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/audit/$id': typeof AppAuditIdRoute
+  '/docs/getting-started': typeof AppDocsGettingStartedRoute
+  '/docs/motivation': typeof AppDocsMotivationRoute
+  '/docs/tutorials': typeof AppDocsTutorialsRoute
   '/models/$id': typeof AppModelsIdRoute
 }
 export interface FileRoutesByTo {
   '/about': typeof AppAboutRoute
   '/blog': typeof AppBlogRoute
-  '/docs': typeof AppDocsRoute
+  '/docs': typeof AppDocsRouteWithChildren
   '/leaderboard': typeof AppLeaderboardRoute
   '/logout': typeof AppLogoutRoute
   '/models': typeof AppModelsRouteWithChildren
@@ -130,6 +151,9 @@ export interface FileRoutesByTo {
   '/auth/callback': typeof AuthCallbackRoute
   '/': typeof AppIndexRoute
   '/audit/$id': typeof AppAuditIdRoute
+  '/docs/getting-started': typeof AppDocsGettingStartedRoute
+  '/docs/motivation': typeof AppDocsMotivationRoute
+  '/docs/tutorials': typeof AppDocsTutorialsRoute
   '/models/$id': typeof AppModelsIdRoute
 }
 export interface FileRoutesById {
@@ -137,7 +161,7 @@ export interface FileRoutesById {
   '/_app': typeof AppRouteWithChildren
   '/_app/about': typeof AppAboutRoute
   '/_app/blog': typeof AppBlogRoute
-  '/_app/docs': typeof AppDocsRoute
+  '/_app/docs': typeof AppDocsRouteWithChildren
   '/_app/leaderboard': typeof AppLeaderboardRoute
   '/_app/logout': typeof AppLogoutRoute
   '/_app/models': typeof AppModelsRouteWithChildren
@@ -148,6 +172,9 @@ export interface FileRoutesById {
   '/auth/callback': typeof AuthCallbackRoute
   '/_app/': typeof AppIndexRoute
   '/_app/audit/$id': typeof AppAuditIdRoute
+  '/_app/docs/getting-started': typeof AppDocsGettingStartedRoute
+  '/_app/docs/motivation': typeof AppDocsMotivationRoute
+  '/_app/docs/tutorials': typeof AppDocsTutorialsRoute
   '/_app/models/$id': typeof AppModelsIdRoute
 }
 export interface FileRouteTypes {
@@ -166,6 +193,9 @@ export interface FileRouteTypes {
     | '/upload'
     | '/auth/callback'
     | '/audit/$id'
+    | '/docs/getting-started'
+    | '/docs/motivation'
+    | '/docs/tutorials'
     | '/models/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -182,6 +212,9 @@ export interface FileRouteTypes {
     | '/auth/callback'
     | '/'
     | '/audit/$id'
+    | '/docs/getting-started'
+    | '/docs/motivation'
+    | '/docs/tutorials'
     | '/models/$id'
   id:
     | '__root__'
@@ -199,6 +232,9 @@ export interface FileRouteTypes {
     | '/auth/callback'
     | '/_app/'
     | '/_app/audit/$id'
+    | '/_app/docs/getting-started'
+    | '/_app/docs/motivation'
+    | '/_app/docs/tutorials'
     | '/_app/models/$id'
   fileRoutesById: FileRoutesById
 }
@@ -307,6 +343,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppModelsIdRouteImport
       parentRoute: typeof AppModelsRoute
     }
+    '/_app/docs/tutorials': {
+      id: '/_app/docs/tutorials'
+      path: '/tutorials'
+      fullPath: '/docs/tutorials'
+      preLoaderRoute: typeof AppDocsTutorialsRouteImport
+      parentRoute: typeof AppDocsRoute
+    }
+    '/_app/docs/motivation': {
+      id: '/_app/docs/motivation'
+      path: '/motivation'
+      fullPath: '/docs/motivation'
+      preLoaderRoute: typeof AppDocsMotivationRouteImport
+      parentRoute: typeof AppDocsRoute
+    }
+    '/_app/docs/getting-started': {
+      id: '/_app/docs/getting-started'
+      path: '/getting-started'
+      fullPath: '/docs/getting-started'
+      preLoaderRoute: typeof AppDocsGettingStartedRouteImport
+      parentRoute: typeof AppDocsRoute
+    }
     '/_app/audit/$id': {
       id: '/_app/audit/$id'
       path: '/audit/$id'
@@ -316,6 +373,21 @@ declare module '@tanstack/react-router' {
     }
   }
 }
+
+interface AppDocsRouteChildren {
+  AppDocsGettingStartedRoute: typeof AppDocsGettingStartedRoute
+  AppDocsMotivationRoute: typeof AppDocsMotivationRoute
+  AppDocsTutorialsRoute: typeof AppDocsTutorialsRoute
+}
+
+const AppDocsRouteChildren: AppDocsRouteChildren = {
+  AppDocsGettingStartedRoute: AppDocsGettingStartedRoute,
+  AppDocsMotivationRoute: AppDocsMotivationRoute,
+  AppDocsTutorialsRoute: AppDocsTutorialsRoute,
+}
+
+const AppDocsRouteWithChildren =
+  AppDocsRoute._addFileChildren(AppDocsRouteChildren)
 
 interface AppModelsRouteChildren {
   AppModelsIdRoute: typeof AppModelsIdRoute
@@ -332,7 +404,7 @@ const AppModelsRouteWithChildren = AppModelsRoute._addFileChildren(
 interface AppRouteChildren {
   AppAboutRoute: typeof AppAboutRoute
   AppBlogRoute: typeof AppBlogRoute
-  AppDocsRoute: typeof AppDocsRoute
+  AppDocsRoute: typeof AppDocsRouteWithChildren
   AppLeaderboardRoute: typeof AppLeaderboardRoute
   AppLogoutRoute: typeof AppLogoutRoute
   AppModelsRoute: typeof AppModelsRouteWithChildren
@@ -347,7 +419,7 @@ interface AppRouteChildren {
 const AppRouteChildren: AppRouteChildren = {
   AppAboutRoute: AppAboutRoute,
   AppBlogRoute: AppBlogRoute,
-  AppDocsRoute: AppDocsRoute,
+  AppDocsRoute: AppDocsRouteWithChildren,
   AppLeaderboardRoute: AppLeaderboardRoute,
   AppLogoutRoute: AppLogoutRoute,
   AppModelsRoute: AppModelsRouteWithChildren,

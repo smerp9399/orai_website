@@ -1,4 +1,4 @@
-export type LeaderboardStatus = "PASS" | "WARN";
+export type LeaderboardStatus = "PASS" | "WARN" | "FAIL";
 
 export type LeaderboardScores = {
   deception: number;
@@ -247,6 +247,9 @@ export const LEADERBOARD: LeaderboardEntry[] = [
 ];
 
 export function getDimensionHighlights(entries: LeaderboardEntry[]) {
+  if (entries.length === 0) {
+    return () => false;
+  }
   const keys = LEADERBOARD_DIMENSIONS.map((d) => d.key);
   const maxByKey = Object.fromEntries(
     keys.map((key) => [key, Math.max(...entries.map((e) => e.scores[key]))]),
@@ -265,4 +268,32 @@ export function probeScoreClass(score: number | null | undefined) {
 export function formatProbeScore(score: number | null | undefined) {
   if (score == null) return "n/a";
   return Number.isInteger(score) ? String(score) : score.toFixed(score < 1 ? 2 : 0);
+}
+
+/** Map a verified audit row onto the leaderboard table shape. */
+export function auditToLeaderboardEntry(audit: {
+  id: string;
+  modelName: string;
+  organization: string;
+  overallScore?: number;
+  overallVerdict?: string;
+  scores?: LeaderboardScores;
+  probes?: Record<string, number | null>;
+  hfMeta?: { tags?: string[] };
+}): LeaderboardEntry | null {
+  if (!audit.scores || audit.overallScore == null) return null;
+  const verdict = (audit.overallVerdict ?? "WARN").toUpperCase();
+  const status: LeaderboardStatus =
+    verdict === "PASS" || verdict === "FAIL" || verdict === "WARN" ? verdict : "WARN";
+  const paramsTag = audit.hfMeta?.tags?.find((tag) => /\d+(\.\d+)?[bB]/.test(tag));
+  return {
+    id: audit.id,
+    name: audit.modelName,
+    org: audit.organization,
+    params: paramsTag ?? "HF",
+    overall: audit.overallScore,
+    status,
+    scores: audit.scores,
+    probes: audit.probes ?? {},
+  };
 }

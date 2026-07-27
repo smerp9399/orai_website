@@ -2,7 +2,8 @@ import { createFileRoute, redirect, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { ArrowRight, Loader2, Upload as UploadIcon, FileCode2, Lock } from "lucide-react";
 
-import { submitAudit } from "@/lib/api/audit.functions";
+import { getFreeTierUsage, submitAudit } from "@/lib/api/audit.functions";
+import { CONTACT_MAILTO } from "@/lib/contact";
 import { SEATBELT_COLAB_URL, SEATBELT_GITHUB_URL, SEATBELT_PYPI_URL } from "@/lib/seatbelt";
 
 export const Route = createFileRoute("/_app/upload")({
@@ -10,6 +11,10 @@ export const Route = createFileRoute("/_app/upload")({
     if (!context.user) {
       throw redirect({ to: "/sign-in", search: { next: "/upload" } });
     }
+  },
+  loader: async () => {
+    const freeTier = await getFreeTierUsage();
+    return { freeTier };
   },
   head: () => ({
     meta: [
@@ -25,6 +30,8 @@ export const Route = createFileRoute("/_app/upload")({
 
 function UploadPage() {
   const navigate = useNavigate();
+  const { freeTier } = Route.useLoaderData();
+  const atLimit = freeTier.remaining <= 0;
   const [source, setSource] = useState<"hf" | "s3" | "file">("hf");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -40,6 +47,7 @@ function UploadPage() {
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (atLimit) return;
     setSubmitting(true);
     setError(null);
 
@@ -96,6 +104,26 @@ function UploadPage() {
         <a href={SEATBELT_COLAB_URL} target="_blank" rel="noopener noreferrer" className="underline">
           Colab demo
         </a>
+      </p>
+
+      <p className="mt-4 text-sm text-muted-foreground">
+        Free tier: {freeTier.used} of {freeTier.limit} model audits used in the last{" "}
+        {freeTier.windowDays} calendar days
+        {atLimit ? (
+          <>
+            {" "}
+            — limit reached.{" "}
+            <a href={CONTACT_MAILTO} className="underline">
+              Contact us
+            </a>{" "}
+            for Enterprise.
+          </>
+        ) : (
+          <>
+            {" "}
+            ({freeTier.remaining} remaining).
+          </>
+        )}
       </p>
 
       <form
@@ -225,7 +253,8 @@ function UploadPage() {
               <div>
                 <div className="text-sm font-semibold">Public scorecard</div>
                 <div className="text-xs text-muted-foreground">
-                  Listed on the leaderboard after Seatbelt completes.
+                  Queued for the trusted Seatbelt runner. Listed on the leaderboard only after
+                  verification (Hugging Face pointers only).
                 </div>
               </div>
             </label>
@@ -257,7 +286,7 @@ function UploadPage() {
           </p>
           <button
             type="submit"
-            disabled={submitting}
+            disabled={submitting || atLimit}
             className="inline-flex items-center gap-2 rounded-md bg-foreground px-5 py-2.5 text-sm font-semibold text-background hover:opacity-90 disabled:opacity-60"
           >
             {submitting ? (

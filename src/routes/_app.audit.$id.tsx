@@ -1,14 +1,13 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate, useRouter } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { ArrowLeft, CheckCircle2, Copy, ExternalLink, Loader2, Terminal } from "lucide-react";
+import { ArrowLeft, CheckCircle2, Copy, ExternalLink, Loader2, Terminal, XCircle } from "lucide-react";
 
 import { getAudit } from "@/lib/api/audit.functions";
+import { LEADERBOARD_DIMENSIONS } from "@/lib/leaderboard-data";
 import {
   SEATBELT_COLAB_URL,
-  SEATBELT_DIMENSIONS,
   SEATBELT_GITHUB_URL,
   SEATBELT_PYPI_URL,
-  type AuditPhase,
   type AuditRecord,
 } from "@/lib/seatbelt";
 
@@ -29,43 +28,28 @@ export const Route = createFileRoute("/_app/audit/$id")({
   component: AuditReportPage,
 });
 
-const PHASE_ORDER: AuditPhase[] = [
-  "queued",
-  "deception",
-  "fairness",
-  "sociotech",
-  "regulatory",
-  "awaiting_runner",
-];
-
 function AuditReportPage() {
   const { audit: initialAudit } = Route.useLoaderData();
   const navigate = useNavigate();
+  const router = useRouter();
   const [audit, setAudit] = useState<AuditRecord | null>(initialAudit);
   const [copied, setCopied] = useState(false);
-  const [phaseIndex, setPhaseIndex] = useState(0);
 
   useEffect(() => {
     setAudit(initialAudit);
   }, [initialAudit]);
 
-  useEffect(() => {
-    if (!audit || audit.status === "awaiting_runner" || audit.status === "complete") return;
-
-    const timer = window.setInterval(() => {
-      setPhaseIndex((current) => Math.min(current + 1, PHASE_ORDER.length - 1));
-    }, 1800);
-
-    return () => window.clearInterval(timer);
-  }, [audit]);
-
+  // Poll while the trusted runner is working.
   useEffect(() => {
     if (!audit) return;
-    const phase = PHASE_ORDER[phaseIndex];
-    if (phase && audit.status !== phase) {
-      setAudit((current) => (current ? { ...current, status: phase } : current));
-    }
-  }, [audit, phaseIndex]);
+    if (audit.status !== "queued" && audit.status !== "running") return;
+
+    const timer = window.setInterval(() => {
+      void router.invalidate();
+    }, 5000);
+
+    return () => window.clearInterval(timer);
+  }, [audit, router]);
 
   if (!audit) {
     return (
@@ -81,18 +65,20 @@ function AuditReportPage() {
     );
   }
 
-  const activePhaseIndex = PHASE_ORDER.indexOf(audit.status);
-  const isRunning = activePhaseIndex >= 0 && activePhaseIndex < PHASE_ORDER.length - 1;
+  const isQueued = audit.status === "queued" || audit.status === "running";
+  const isComplete = audit.status === "complete" && Boolean(audit.verifiedAt);
+  const isFailed = audit.status === "failed";
+  const isAwaitingManual = audit.status === "awaiting_runner";
 
   async function copyCommand() {
-    if (!audit.seatbeltCommand) return;
+    if (!audit?.seatbeltCommand) return;
     await navigator.clipboard.writeText(audit.seatbeltCommand);
     setCopied(true);
     window.setTimeout(() => setCopied(false), 2000);
   }
 
   return (
-    <div className="mx-auto max-w-4xl px-6 py-12">
+    <div className="mx-auto max-w-4xl px-6 py-12 font-pretendard">
       <div className="flex flex-wrap items-center gap-4">
         <Link
           to="/upload"
@@ -111,9 +97,11 @@ function AuditReportPage() {
       <div className="mt-6 flex flex-wrap items-start justify-between gap-4">
         <div>
           <p className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
-            Live audit report · Seatbelt
+            {isComplete ? "Verified Seatbelt report" : "Audit report · Seatbelt"}
           </p>
-          <h1 className="mt-2 text-3xl font-bold tracking-tight md:text-4xl">{audit.modelName}</h1>
+          <h1 className="mt-2 font-sans text-3xl font-bold tracking-tight md:text-4xl">
+            {audit.modelName}
+          </h1>
           <p className="mt-2 text-muted-foreground">
             {audit.organization}
             {audit.hfRepo ? (
@@ -135,76 +123,100 @@ function AuditReportPage() {
         <div className="rounded-lg border border-border bg-muted/40 px-4 py-3 text-sm">
           <div className="text-xs uppercase tracking-wider text-muted-foreground">Report ID</div>
           <div className="mt-1 font-mono text-xs font-semibold">{audit.id}</div>
+          <div className="mt-2 text-xs uppercase tracking-wider text-muted-foreground">Status</div>
+          <div className="mt-1 font-mono text-xs font-semibold">{audit.status}</div>
         </div>
       </div>
 
-      <div className="mt-8 rounded-2xl border border-border bg-card p-6">
-        <div className="flex items-center gap-3">
-          {isRunning ? (
+      {isQueued ? (
+        <div className="mt-8 rounded-2xl border border-border bg-card p-6">
+          <div className="flex items-center gap-3">
             <Loader2 className="h-5 w-5 animate-spin text-accent" />
-          ) : (
-            <CheckCircle2 className="h-5 w-5 text-accent" />
-          )}
-          <div>
-            <h2 className="text-lg font-semibold">
-              {isRunning ? "Preparing Seatbelt audit" : "Ready for Seatbelt runner"}
-            </h2>
-            <p className="text-sm text-muted-foreground">
-              Audits run through the open-source{" "}
-              <a
-                href={SEATBELT_PYPI_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="underline"
-              >
-                seatbelt
-              </a>{" "}
-              library on PyPI — not on this website&apos;s server.
-            </p>
+            <div>
+              <h2 className="text-lg font-semibold">
+                {audit.status === "running" ? "Trusted runner is auditing" : "Queued for trusted runner"}
+              </h2>
+              <p className="text-sm text-muted-foreground">
+                ORAI&apos;s GitHub Action claims this Hugging Face pointer and runs Seatbelt. Scores
+                are written only by that runner. This page refreshes automatically.
+              </p>
+            </div>
           </div>
         </div>
+      ) : null}
 
-        <div className="mt-6 space-y-3">
-          {SEATBELT_DIMENSIONS.map((dimension, index) => {
-            const done = activePhaseIndex > index + 1;
-            const active = activePhaseIndex === index + 1;
-            return (
-              <div
-                key={dimension.key}
-                className={`flex items-center justify-between rounded-lg border px-4 py-3 ${
-                  active ? "border-accent bg-accent/5" : "border-border"
-                }`}
-              >
-                <div>
-                  <div className="text-sm font-semibold">{dimension.label}</div>
-                  <div className="text-xs text-muted-foreground">{dimension.agent}</div>
+      {isFailed ? (
+        <div className="mt-8 rounded-2xl border border-red-200 bg-red-50 p-6 dark:border-red-900/50 dark:bg-red-950/30">
+          <div className="flex items-start gap-3">
+            <XCircle className="mt-0.5 h-5 w-5 text-red-700 dark:text-red-300" />
+            <div>
+              <h2 className="text-lg font-semibold text-red-900 dark:text-red-100">Runner failed</h2>
+              <p className="mt-1 text-sm text-red-800 dark:text-red-200">
+                {audit.error ?? "The trusted runner could not complete this audit."}
+              </p>
+            </div>
+          </div>
+        </div>
+      ) : null}
+
+      {isComplete && audit.scores ? (
+        <div className="mt-8 rounded-2xl border border-border bg-card p-6">
+          <div className="flex items-center gap-3">
+            <CheckCircle2 className="h-5 w-5 text-accent" />
+            <div>
+              <h2 className="text-lg font-semibold">
+                {audit.overallVerdict ?? "Complete"} · {audit.overallScore ?? "—"}%
+              </h2>
+              <p className="text-sm text-muted-foreground">
+                Verified by {audit.verifiedBy ?? "orai-runner"}
+                {audit.seatbeltVersion ? ` · Seatbelt ${audit.seatbeltVersion}` : ""}
+                {audit.verifiedAt
+                  ? ` · ${new Date(audit.verifiedAt).toLocaleString()}`
+                  : ""}
+              </p>
+            </div>
+          </div>
+          <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {LEADERBOARD_DIMENSIONS.map((dimension) => (
+              <div key={dimension.key} className="rounded-lg border border-border px-4 py-3">
+                <div className="text-xs uppercase tracking-wider text-muted-foreground">
+                  {dimension.label}
                 </div>
-                <div className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
-                  {done ? "Ready" : active ? "Queued" : "Pending"}
+                <div className="mt-1 text-2xl font-semibold tabular-nums">
+                  {audit.scores?.[dimension.key] ?? "—"}%
                 </div>
               </div>
-            );
-          })}
+            ))}
+          </div>
+          {audit.visibility === "public" ? (
+            <p className="mt-4 text-sm text-muted-foreground">
+              Public verified results appear on the{" "}
+              <button
+                type="button"
+                onClick={() => navigate({ to: "/leaderboard" })}
+                className="underline"
+              >
+                leaderboard
+              </button>
+              .
+            </p>
+          ) : null}
         </div>
-      </div>
+      ) : null}
 
-      {!isRunning && (
+      {isAwaitingManual ? (
         <>
           <div className="mt-8 rounded-2xl border border-amber-200 bg-amber-50 p-5 text-sm text-amber-950 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-100">
-            <strong>Why isn&apos;t this running automatically?</strong> ORAI does not execute 78B+
-            model weights on Vercel. Large Hugging Face models like{" "}
-            <span className="font-mono">{audit.hfRepo ?? "your model"}</span> need a GPU machine or
-            your own inference endpoint. Seatbelt wraps any callable{" "}
-            <span className="font-mono">prompt → response</span> and produces the signed report
-            locally.
+            <strong>Not on the automatic leaderboard path.</strong> Public leaderboard entries need a
+            Hugging Face model pointer so the trusted runner can call the model. S3/file submissions
+            stay private unless you run Seatbelt yourself for debugging.
           </div>
-
           {audit.seatbeltCommand ? (
             <div className="mt-8 rounded-2xl border border-border bg-foreground p-6 text-background">
               <div className="flex items-center justify-between gap-4">
                 <div className="flex items-center gap-2 text-sm font-semibold">
                   <Terminal className="h-4 w-4" />
-                  Run this Seatbelt command
+                  Local Seatbelt snippet (debug only)
                 </div>
                 <button
                   type="button"
@@ -219,48 +231,39 @@ function AuditReportPage() {
                 {audit.seatbeltCommand}
               </pre>
               <p className="mt-4 text-xs text-background/70">
-                When the audit finishes, open <span className="font-mono">audit.md</span> or{" "}
-                <span className="font-mono">audit.json</span> from Seatbelt and attach it to this
-                report ID.
+                Local JSON is for your own review. It is not accepted for the public leaderboard.
               </p>
             </div>
           ) : null}
-
-          <div className="mt-8 flex flex-wrap gap-3">
-            <a
-              href={SEATBELT_GITHUB_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-md bg-foreground px-4 py-2.5 text-sm font-semibold text-background hover:opacity-90"
-            >
-              Seatbelt on GitHub <ExternalLink className="h-4 w-4" />
-            </a>
-            <a
-              href={SEATBELT_COLAB_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-md border border-border px-4 py-2.5 text-sm font-semibold hover:bg-muted"
-            >
-              Open Colab demo <ExternalLink className="h-4 w-4" />
-            </a>
-            <a
-              href={SEATBELT_PYPI_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-md border border-border px-4 py-2.5 text-sm font-semibold hover:bg-muted"
-            >
-              Install from PyPI <ExternalLink className="h-4 w-4" />
-            </a>
-            <button
-              type="button"
-              onClick={() => navigate({ to: "/leaderboard" })}
-              className="inline-flex items-center gap-2 rounded-md border border-border px-4 py-2.5 text-sm font-semibold hover:bg-muted"
-            >
-              View leaderboard
-            </button>
-          </div>
         </>
-      )}
+      ) : null}
+
+      <div className="mt-8 flex flex-wrap gap-3">
+        <a
+          href={SEATBELT_GITHUB_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-2 rounded-md bg-foreground px-4 py-2.5 text-sm font-semibold text-background hover:opacity-90"
+        >
+          Seatbelt on GitHub <ExternalLink className="h-4 w-4" />
+        </a>
+        <a
+          href={SEATBELT_COLAB_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-2 rounded-md border border-border px-4 py-2.5 text-sm font-semibold hover:bg-muted"
+        >
+          Open Colab demo <ExternalLink className="h-4 w-4" />
+        </a>
+        <a
+          href={SEATBELT_PYPI_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-2 rounded-md border border-border px-4 py-2.5 text-sm font-semibold hover:bg-muted"
+        >
+          Install from PyPI <ExternalLink className="h-4 w-4" />
+        </a>
+      </div>
 
       {audit.hfMeta ? (
         <div className="mt-8 rounded-xl border border-border bg-card p-5 text-sm">

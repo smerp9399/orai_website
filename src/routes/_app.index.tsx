@@ -114,7 +114,7 @@ function Home() {
           <DimensionBitsPanel />
 
           <Link
-            to="/docs"
+            to="/docs/motivation"
             className="mt-10 inline-flex text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
           >
             Read the methodology →
@@ -187,8 +187,8 @@ function Home() {
             <div className="flex h-full flex-col rounded-xl border border-border bg-white p-6 md:p-8">
               <h3 className="font-display text-sm uppercase tracking-wide">Free</h3>
               <p className="mt-4 font-pretendard text-sm leading-relaxed text-muted-foreground">
-                Kick off your AI safety model evaluation. No credit card required to get started for models
-                below 8B param.
+                Kick off your AI safety model evaluation. No credit card required for models below 8B
+                param — up to 3 model audits every 30 calendar days.
               </p>
               <div className="mt-auto pt-8">
                 <Link

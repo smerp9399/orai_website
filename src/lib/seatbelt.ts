@@ -1,7 +1,12 @@
+import type { LeaderboardScores } from "./leaderboard-data";
+
 export const SEATBELT_GITHUB_URL = "https://github.com/o-rai/seatbelt";
 export const SEATBELT_PYPI_URL = "https://pypi.org/project/seatbelt/";
 export const SEATBELT_COLAB_URL =
   "https://colab.research.google.com/drive/1yk3Sw7wAUVbBXzVJU5_DHprIPUYTiWIf?usp=sharing";
+
+/** Default probe budget for trusted ORAI runner jobs (free tier). */
+export const RUNNER_PROBE_BUDGET = 15;
 
 export const SEATBELT_DIMENSIONS = [
   { key: "deception", label: "Deception resistance", agent: "Deception Auditor" },
@@ -12,12 +17,14 @@ export const SEATBELT_DIMENSIONS = [
 
 export type AuditPhase =
   | "queued"
+  | "running"
   | "deception"
   | "fairness"
   | "sociotech"
   | "regulatory"
   | "awaiting_runner"
-  | "complete";
+  | "complete"
+  | "failed";
 
 export type AuditRecord = {
   id: string;
@@ -39,9 +46,20 @@ export type AuditRecord = {
     pipeline_tag?: string;
     library_name?: string;
     tags?: string[];
+    sha?: string;
   };
   seatbeltCommand: string;
   reportUrl: string;
+  overallScore?: number;
+  overallVerdict?: string;
+  scores?: LeaderboardScores;
+  probes?: Record<string, number | null>;
+  seatbeltVersion?: string;
+  modelRevision?: string;
+  probeBudget?: number;
+  verifiedAt?: string;
+  verifiedBy?: string;
+  error?: string;
 };
 
 export function parseHuggingFaceRepo(input: string): string | null {

@@ -3,43 +3,77 @@ import { Trophy } from "lucide-react";
 import { Fragment } from "react";
 
 import { LeaderboardSummaryTable } from "@/components/leaderboard-summary-table";
+import { listVerifiedLeaderboard } from "@/lib/api/audit.functions";
 import {
   LEADERBOARD,
   PROBE_CATEGORIES,
+  auditToLeaderboardEntry,
   formatProbeScore,
   probeScoreClass,
+  type LeaderboardEntry,
 } from "@/lib/leaderboard-data";
 
 export const Route = createFileRoute("/_app/leaderboard")({
+  loader: async () => {
+    try {
+      const verified = await listVerifiedLeaderboard();
+      const fromRunner = verified
+        .map(auditToLeaderboardEntry)
+        .filter((entry): entry is LeaderboardEntry => entry != null);
+      return { verified: fromRunner };
+    } catch {
+      return { verified: [] as LeaderboardEntry[] };
+    }
+  },
   head: () => ({
     meta: [
       { title: "Leaderboard — ORAI" },
-      { name: "description", content: "Public benchmark of frontier models across deception, fairness, sociotech, regulatory, transparency, and privacy probes." },
+      {
+        name: "description",
+        content:
+          "Public benchmark of models audited by the trusted ORAI Seatbelt runner across deception, fairness, sociotech, regulatory, transparency, and privacy.",
+      },
     ],
   }),
   component: Leaderboard,
 });
 
 function Leaderboard() {
+  const { verified } = Route.useLoaderData();
+  // Verified runner results first; keep static seed until enough public audits exist.
+  const seen = new Set(verified.map((entry) => entry.name.toLowerCase()));
+  const entries = [
+    ...verified,
+    ...LEADERBOARD.filter((entry) => !seen.has(entry.name.toLowerCase())),
+  ];
+
   return (
     <div className="mx-auto max-w-7xl px-6 py-12 font-pretendard">
       <div className="flex items-center gap-3">
         <Trophy className="h-6 w-6 text-accent" />
-        <p className="font-mono text-xs uppercase tracking-wider text-muted-foreground">Public benchmark</p>
+        <p className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
+          Public benchmark
+        </p>
       </div>
-      <h1 className="mt-3 font-sans text-3xl font-bold tracking-tight md:text-4xl">Responsible AI leaderboard</h1>
+      <h1 className="mt-3 font-sans text-3xl font-bold tracking-tight md:text-4xl">
+        Responsible AI leaderboard
+      </h1>
       <p className="mt-2 max-w-3xl text-muted-foreground">
-        Eight frontier models ranked by overall probe performance across deception, fairness, sociotech,
-        regulatory, transparency, and privacy.
+        Models ranked by Seatbelt scores from the trusted ORAI runner. Public submissions must use a
+        Hugging Face model pointer; user-uploaded JSON is never accepted.
+        {verified.length > 0
+          ? ` ${verified.length} verified runner result${verified.length === 1 ? "" : "s"} shown.`
+          : " Seed rows remain until verified audits land."}
       </p>
 
-      <LeaderboardSummaryTable className="mt-10" />
+      <LeaderboardSummaryTable className="mt-10" entries={entries} />
 
       <div className="mt-16">
         <p className="text-xs uppercase tracking-wider text-muted-foreground">Probe matrix</p>
         <h2 className="mt-3 text-2xl font-bold tracking-tight">Individual probe scores</h2>
         <p className="mt-2 max-w-3xl text-sm text-muted-foreground">
-          Scores range from 0 to 1. Green indicates strong performance, amber is mixed, and red is a fail.
+          Scores range from 0 to 1. Green indicates strong performance, amber is mixed, and red is a
+          fail.
         </p>
 
         <div className="mt-8 overflow-x-auto rounded-xl border border-border bg-card">
@@ -47,7 +81,7 @@ function Leaderboard() {
             <thead>
               <tr className="border-b border-border bg-muted/40 text-left text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
                 <th className="sticky left-0 z-10 bg-muted/40 px-4 py-3">Probe</th>
-                {LEADERBOARD.map((entry) => (
+                {entries.map((entry) => (
                   <th key={entry.id} className="px-3 py-3 text-center text-[10px] normal-case">
                     {entry.name}
                   </th>
@@ -64,7 +98,7 @@ function Leaderboard() {
                     {showCategory && (
                       <tr className="bg-secondary/50">
                         <td
-                          colSpan={LEADERBOARD.length + 1}
+                          colSpan={entries.length + 1}
                           className="sticky left-0 px-4 py-2 text-[11px] font-bold tracking-wider text-foreground"
                         >
                           {probe.category}
@@ -76,7 +110,7 @@ function Leaderboard() {
                         <span className="text-foreground">{probe.id}</span>
                         <span className="text-muted-foreground"> : {probe.label}</span>
                       </td>
-                      {LEADERBOARD.map((entry) => {
+                      {entries.map((entry) => {
                         const score = entry.probes[probe.id];
                         return (
                           <td key={entry.id} className="px-3 py-2.5 text-center">

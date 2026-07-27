@@ -12,5 +12,9 @@
    - Magic links must redirect to `/auth/callback`. If that URL isn’t allowlisted,
      Supabase falls back to Site URL (`/`) and sign-in fails with `otp_expired`
      after a reused/expired click.
-4. Run [`migrations/001_audits.sql`](./migrations/001_audits.sql) in the SQL editor.
+4. Run migrations in the SQL editor (in order):
+   - [`migrations/001_audits.sql`](./migrations/001_audits.sql)
+   - [`migrations/002_verified_runner.sql`](./migrations/002_verified_runner.sql)
 5. Copy env vars into `.env.local` (see [`.env.example`](../.env.example)) and into Vercel.
+6. For the trusted leaderboard runner, follow [`../runners/README.md`](../runners/README.md)
+   (GitHub Action secrets + `RUNNER_SECRET` / dispatch token on Vercel).

@@ -1,3 +1,4 @@
+import type { LeaderboardScores } from "./leaderboard-data";
 import type { AuditPhase, AuditRecord } from "./seatbelt";
 
 export type AuditRow = {
@@ -15,6 +16,19 @@ export type AuditRow = {
   status: AuditPhase;
   hf_meta: AuditRecord["hfMeta"] | null;
   seatbelt_command: string;
+  overall_score?: number | null;
+  overall_verdict?: string | null;
+  scores?: LeaderboardScores | null;
+  probes?: Record<string, number | null> | null;
+  report_json?: Record<string, unknown> | null;
+  seatbelt_version?: string | null;
+  model_revision?: string | null;
+  probe_budget?: number | null;
+  verified_at?: string | null;
+  verified_by?: string | null;
+  claimed_at?: string | null;
+  claimed_by?: string | null;
+  error?: string | null;
 };
 
 export function rowToAuditRecord(row: AuditRow): AuditRecord {
@@ -34,6 +48,16 @@ export function rowToAuditRecord(row: AuditRow): AuditRecord {
     hfMeta: row.hf_meta ?? undefined,
     seatbeltCommand: row.seatbelt_command,
     reportUrl: `/audit/${row.id}`,
+    overallScore: row.overall_score ?? undefined,
+    overallVerdict: row.overall_verdict ?? undefined,
+    scores: row.scores ?? undefined,
+    probes: row.probes ?? undefined,
+    seatbeltVersion: row.seatbelt_version ?? undefined,
+    modelRevision: row.model_revision ?? undefined,
+    probeBudget: row.probe_budget ?? undefined,
+    verifiedAt: row.verified_at ?? undefined,
+    verifiedBy: row.verified_by ?? undefined,
+    error: row.error ?? undefined,
   };
 }
 
@@ -53,5 +77,7 @@ export function auditRecordToInsert(record: Omit<AuditRecord, "reportUrl"> & { u
     status: record.status,
     hf_meta: record.hfMeta ?? null,
     seatbelt_command: record.seatbeltCommand,
+    probe_budget: record.probeBudget ?? null,
+    model_revision: record.modelRevision ?? null,
   };
 }

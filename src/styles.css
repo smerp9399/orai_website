@@ -101,6 +101,14 @@
     font-family: var(--font-display);
     letter-spacing: 0.02em;
   }
+
+  /* Readable monospace for docs code (Pixelify stays on --font-mono elsewhere). */
+  .docs-code,
+  .docs-prose code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
+      "Courier New", monospace;
+    font-variant-numeric: normal;
+  }
 }
 
 @layer utilities {
