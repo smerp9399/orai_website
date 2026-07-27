@@ -140,6 +140,18 @@ function AuditReportPage() {
                 ORAI&apos;s GitHub Action claims this Hugging Face pointer and runs Seatbelt. Scores
                 are written only by that runner. This page refreshes automatically.
               </p>
+              {audit.error ? (
+                <p className="mt-3 text-sm text-amber-800 dark:text-amber-200">{audit.error}</p>
+              ) : (
+                <p className="mt-3 text-xs text-muted-foreground">
+                  If this stays queued, open GitHub → Actions → “Seatbelt trusted runner” and confirm a
+                  run started. Also check{" "}
+                  <a href="/api/runner/health" className="underline">
+                    /api/runner/health
+                  </a>{" "}
+                  (`dispatchRepo` must be the repo Vercel deploys from).
+                </p>
+              )}
             </div>
           </div>
         </div>

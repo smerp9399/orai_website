@@ -12,7 +12,7 @@ import {
   RUNNER_PROBE_BUDGET,
   type AuditRecord,
 } from "../seatbelt";
-import { requireSupabaseServerClient } from "../supabase.server";
+import { getSupabaseServiceClient, requireSupabaseServerClient } from "../supabase.server";
 
 const submitAuditInput = z.object({
   modelName: z.string().min(1),
@@ -109,7 +109,20 @@ export const submitAudit = createServerFn({ method: "POST" })
     }
 
     if (hfRepo) {
-      await dispatchSeatbeltRunner(inserted.id as string);
+      const dispatch = await dispatchSeatbeltRunner(inserted.id as string);
+      if (!dispatch.dispatched) {
+        const message = dispatch.status
+          ? `GitHub Actions dispatch failed (HTTP ${dispatch.status}). Check GITHUB_DISPATCH_REPO and GITHUB_DISPATCH_TOKEN on Vercel — after a repo transfer the owner must match.`
+          : "GitHub Actions dispatch skipped. Set GITHUB_DISPATCH_TOKEN and GITHUB_DISPATCH_REPO on Vercel.";
+        const service = getSupabaseServiceClient();
+        if (service) {
+          await service.from("audits").update({ error: message }).eq("id", inserted.id);
+        }
+        return {
+          ...rowToAuditRecord(inserted as AuditRow),
+          error: message,
+        };
+      }
     }
 
     return rowToAuditRecord(inserted as AuditRow);

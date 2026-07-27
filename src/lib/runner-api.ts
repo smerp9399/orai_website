@@ -179,13 +179,36 @@ async function handleFail(request: Request) {
 }
 
 async function handleHealth() {
+  const dispatchRepo = process.env.GITHUB_DISPATCH_REPO?.trim() || null;
+  const dispatchToken = process.env.GITHUB_DISPATCH_TOKEN?.trim() || null;
+  let dispatchRepoOk: boolean | null = null;
+  let dispatchRepoStatus: number | null = null;
+
+  // Probe so mis-pointed repos (e.g. after a transfer) show up without guessing.
+  if (dispatchRepo && dispatchToken) {
+    try {
+      const response = await fetch(`https://api.github.com/repos/${dispatchRepo}`, {
+        headers: {
+          Accept: "application/vnd.github+json",
+          Authorization: `Bearer ${dispatchToken}`,
+          "X-GitHub-Api-Version": "2022-11-28",
+        },
+      });
+      dispatchRepoStatus = response.status;
+      dispatchRepoOk = response.ok;
+    } catch {
+      dispatchRepoOk = false;
+    }
+  }
+
   return json({
     ok: true,
     runnerConfigured: Boolean(process.env.RUNNER_SECRET),
     serviceRoleConfigured: Boolean(process.env.SUPABASE_SERVICE_ROLE_KEY),
-    dispatchConfigured: Boolean(
-      process.env.GITHUB_DISPATCH_TOKEN && process.env.GITHUB_DISPATCH_REPO,
-    ),
+    dispatchConfigured: Boolean(dispatchToken && dispatchRepo),
+    dispatchRepo,
+    dispatchRepoOk,
+    dispatchRepoStatus,
   });
 }
 
