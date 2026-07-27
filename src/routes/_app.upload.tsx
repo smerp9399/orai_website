@@ -66,7 +66,10 @@ function UploadPage() {
         },
       });
 
-      await navigate({ to: "/audit/$id", params: { id: audit.id } });
+      await navigate({
+        to: "/audit/$id",
+        params: { id: audit.reportCode ?? audit.id },
+      });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not start audit.");
     } finally {

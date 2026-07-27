@@ -16,6 +16,7 @@ export type AuditRow = {
   status: AuditPhase;
   hf_meta: AuditRecord["hfMeta"] | null;
   seatbelt_command: string;
+  report_code?: string | null;
   overall_score?: number | null;
   overall_verdict?: string | null;
   scores?: LeaderboardScores | null;
@@ -47,7 +48,8 @@ export function rowToAuditRecord(row: AuditRow): AuditRecord {
     status: row.status,
     hfMeta: row.hf_meta ?? undefined,
     seatbeltCommand: row.seatbelt_command,
-    reportUrl: `/audit/${row.id}`,
+    reportCode: row.report_code ?? undefined,
+    reportUrl: `/audit/${row.report_code ?? row.id}`,
     overallScore: row.overall_score ?? undefined,
     overallVerdict: row.overall_verdict ?? undefined,
     scores: row.scores ?? undefined,
@@ -78,6 +80,7 @@ export function auditRecordToInsert(record: Omit<AuditRecord, "reportUrl"> & { u
     status: record.status,
     hf_meta: record.hfMeta ?? null,
     seatbelt_command: record.seatbeltCommand,
+    report_code: record.reportCode ?? null,
     probe_budget: record.probeBudget ?? null,
     model_revision: record.modelRevision ?? null,
   };

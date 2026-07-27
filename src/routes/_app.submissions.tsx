@@ -72,13 +72,18 @@ function SubmissionsPage() {
                   <td className="px-4 py-3">
                     <Link
                       to="/audit/$id"
-                      params={{ id: audit.id }}
+                      params={{ id: audit.reportCode ?? audit.id }}
                       className="font-semibold hover:underline"
                     >
                       {audit.modelName}
                     </Link>
+                    {audit.reportCode ? (
+                      <div className="mt-0.5 text-xs text-muted-foreground tabular-nums">
+                        {audit.reportCode}
+                      </div>
+                    ) : null}
                     {audit.hfRepo ? (
-                      <div className="mt-0.5 font-mono text-xs text-muted-foreground">
+                      <div className="mt-0.5 text-xs text-muted-foreground">
                         {audit.hfRepo}
                       </div>
                     ) : null}

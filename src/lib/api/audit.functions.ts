@@ -77,6 +77,12 @@ export const submitAudit = createServerFn({ method: "POST" })
 
     // Only HF pointers are eligible for the trusted runner / leaderboard path.
     const status = hfRepo ? "queued" : "awaiting_runner";
+
+    const { data: reportCode, error: codeError } = await supabase.rpc("allocate_report_code");
+    if (codeError || typeof reportCode !== "string" || !reportCode) {
+      throw new Error(codeError?.message ?? "Could not allocate report ID.");
+    }
+
     const record: AuditRecord = {
       id: crypto.randomUUID(),
       userId: user.id,
@@ -92,11 +98,11 @@ export const submitAudit = createServerFn({ method: "POST" })
       status,
       hfMeta,
       seatbeltCommand: hfRepo ? buildSeatbeltSnippet(hfRepo, data.task) : "",
-      reportUrl: "",
+      reportCode,
+      reportUrl: auditReportPath(reportCode),
       probeBudget: hfRepo ? RUNNER_PROBE_BUDGET : undefined,
       modelRevision: typeof hfMeta?.sha === "string" ? hfMeta.sha : undefined,
     };
-    record.reportUrl = auditReportPath(record.id);
 
     const { data: inserted, error } = await supabase
       .from("audits")
@@ -134,14 +140,19 @@ export const submitAudit = createServerFn({ method: "POST" })
   });
 
 export const getAudit = createServerFn({ method: "GET" })
-  .inputValidator(z.object({ id: z.string().uuid() }))
+  .inputValidator(z.object({ id: z.string().min(1) }))
   .handler(async ({ data }) => {
     const supabase = requireSupabaseServerClient();
-    const { data: row, error } = await supabase
-      .from("audits")
-      .select("*")
-      .eq("id", data.id)
-      .maybeSingle();
+    const key = data.id.trim();
+    const isUuid =
+      /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
+        key,
+      );
+
+    let query = supabase.from("audits").select("*");
+    query = isUuid ? query.eq("id", key) : query.eq("report_code", key);
+
+    const { data: row, error } = await query.maybeSingle();
 
     if (error) {
       throw new Error(error.message);

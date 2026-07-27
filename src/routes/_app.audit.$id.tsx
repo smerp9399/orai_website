@@ -144,7 +144,9 @@ function AuditReportPage() {
         </div>
         <div className="rounded-lg border border-border bg-muted/40 px-4 py-3 text-sm">
           <div className="text-xs uppercase tracking-wider text-muted-foreground">Report ID</div>
-          <div className="mt-1 text-xs font-semibold tabular-nums">{audit.id}</div>
+          <div className="mt-1 text-xs font-semibold tabular-nums">
+            {audit.reportCode ?? audit.id}
+          </div>
           <div className="mt-2 text-xs uppercase tracking-wider text-muted-foreground">Status</div>
           <div className="mt-1 text-xs font-semibold">{audit.status}</div>
         </div>

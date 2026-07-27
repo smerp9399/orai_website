@@ -52,6 +52,8 @@ export type AuditRecord = {
   };
   seatbeltCommand: string;
   reportUrl: string;
+  /** Public human ID: {userNumber}-{YYYY}-{MM}-{n} */
+  reportCode?: string;
   overallScore?: number;
   overallVerdict?: string;
   scores?: LeaderboardScores;

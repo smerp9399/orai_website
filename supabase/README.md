@@ -15,6 +15,8 @@
 4. Run migrations in the SQL editor (in order):
    - [`migrations/001_audits.sql`](./migrations/001_audits.sql)
    - [`migrations/002_verified_runner.sql`](./migrations/002_verified_runner.sql)
+   - [`migrations/003_report_codes.sql`](./migrations/003_report_codes.sql)
+     (profiles + human report IDs like `1-2026-07-1`)
 5. Copy env vars into `.env.local` (see [`.env.example`](../.env.example)) and into Vercel.
 6. For the trusted leaderboard runner, follow [`../runners/README.md`](../runners/README.md)
    (GitHub Action secrets + `RUNNER_SECRET` / dispatch token on Vercel).
