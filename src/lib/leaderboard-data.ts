@@ -11,6 +11,8 @@ export type LeaderboardScores = {
 
 export type LeaderboardEntry = {
   id: string;
+  /** Public report path id (report_code or uuid). */
+  reportId: string;
   name: string;
   org: string;
   params: string;
@@ -93,6 +95,7 @@ export function formatLeaderboardDate(iso: string | undefined) {
 /** Map a verified audit row onto the leaderboard table shape. */
 export function auditToLeaderboardEntry(audit: {
   id: string;
+  reportCode?: string;
   modelName: string;
   organization: string;
   createdAt?: string;
@@ -113,6 +116,7 @@ export function auditToLeaderboardEntry(audit: {
     "—";
   return {
     id: audit.id,
+    reportId: audit.reportCode ?? audit.id,
     name: audit.modelName,
     org: audit.organization,
     params: paramsTag,

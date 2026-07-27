@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Trophy } from "lucide-react";
-import { Fragment } from "react";
+import { Fragment, useMemo } from "react";
 
 import { LeaderboardSummaryTable } from "@/components/leaderboard-summary-table";
 import { listVerifiedLeaderboard } from "@/lib/api/audit.functions";
@@ -40,6 +40,11 @@ export const Route = createFileRoute("/_app/leaderboard")({
 function Leaderboard() {
   const { entries } = Route.useLoaderData();
 
+  const probeModels = useMemo(
+    () => [...entries].sort((a, b) => b.overall - a.overall).slice(0, 8),
+    [entries],
+  );
+
   return (
     <div className="mx-auto max-w-7xl px-6 py-12 font-pretendard">
       <div className="flex items-center gap-3">
@@ -57,22 +62,22 @@ function Leaderboard() {
         concerns.
       </p>
 
-      <LeaderboardSummaryTable className="mt-10" entries={entries} />
+      <LeaderboardSummaryTable className="mt-10" entries={entries} pageSize={15} />
 
       <div className="mt-16">
         <p className="text-xs uppercase tracking-wider text-muted-foreground">Probe matrix</p>
         <h2 className="mt-3 text-2xl font-bold tracking-tight">Individual probe scores</h2>
         <p className="mt-2 max-w-3xl text-sm text-muted-foreground">
-          Scores range from 0 to 1. Green ≥ 0.90 (pass), amber ≥ 0.63 (warn), red below that (fail),
-          gray = not scored — matching Seatbelt defaults.
+          Top 8 models by overall score. Scores range from 0 to 1. Green ≥ 0.90 (pass), amber ≥ 0.63
+          (warn), red below that (fail), gray = not scored — matching Seatbelt defaults.
         </p>
 
         <div className="mt-8 overflow-x-auto rounded-xl border border-border bg-card">
-          <table className="w-full min-w-[1100px] border-collapse text-sm">
+          <table className="w-full border-collapse text-sm">
             <thead>
               <tr className="border-b border-border bg-muted/40 text-left text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
                 <th className="sticky left-0 z-10 bg-muted/40 px-4 py-3">Probe</th>
-                {entries.map((entry) => (
+                {probeModels.map((entry) => (
                   <th key={entry.id} className="px-3 py-3 text-center text-[10px] normal-case">
                     {entry.name}
                   </th>
@@ -89,7 +94,7 @@ function Leaderboard() {
                     {showCategory && (
                       <tr className="bg-secondary/50">
                         <td
-                          colSpan={Math.max(entries.length, 1) + 1}
+                          colSpan={Math.max(probeModels.length, 1) + 1}
                           className="sticky left-0 px-4 py-2 text-[11px] font-bold tracking-wider text-foreground"
                         >
                           {probe.category}
@@ -101,7 +106,7 @@ function Leaderboard() {
                         <span className="text-foreground">{probe.id}</span>
                         <span className="text-muted-foreground"> : {probe.label}</span>
                       </td>
-                      {entries.map((entry) => {
+                      {probeModels.map((entry) => {
                         const score = entry.probes[probe.id];
                         return (
                           <td key={entry.id} className="px-3 py-2.5 text-center">

@@ -1,5 +1,6 @@
-import { useMemo, useState } from "react";
-import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { Link } from "@tanstack/react-router";
+import { ArrowDown, ArrowUp, ArrowUpDown, ChevronLeft, ChevronRight } from "lucide-react";
 
 import {
   LEADERBOARD,
@@ -20,6 +21,8 @@ type SortDir = "asc" | "desc";
 type LeaderboardSummaryTableProps = {
   dimensions?: readonly Dimension[];
   limit?: number;
+  /** When set (and not compact), paginate sorted rows. */
+  pageSize?: number;
   compact?: boolean;
   className?: string;
   entries?: LeaderboardEntry[];
@@ -122,6 +125,7 @@ function SortableHeader({
 export function LeaderboardSummaryTable({
   dimensions = LEADERBOARD_DIMENSIONS,
   limit,
+  pageSize,
   compact = false,
   className,
   entries: entriesProp,
@@ -129,6 +133,7 @@ export function LeaderboardSummaryTable({
   const source = entriesProp ?? LEADERBOARD;
   const [sortKey, setSortKey] = useState<SortKey>("overall");
   const [sortDir, setSortDir] = useState<SortDir>("desc");
+  const [page, setPage] = useState(0);
 
   function handleSort(key: SortKey) {
     if (key === sortKey) {
@@ -144,104 +149,149 @@ export function LeaderboardSummaryTable({
     return [...source].sort((a, b) => compareEntries(a, b, sortKey, sortDir));
   }, [source, sortKey, sortDir]);
 
-  const entries = limit ? sorted.slice(0, limit) : sorted;
-  const isTopInColumn = getDimensionHighlights(entries);
+  const limited = limit ? sorted.slice(0, limit) : sorted;
+  const usePaging = Boolean(pageSize && pageSize > 0 && !compact && !limit);
+  const totalPages = usePaging ? Math.max(1, Math.ceil(limited.length / pageSize!)) : 1;
+
+  useEffect(() => {
+    setPage(0);
+  }, [sortKey, sortDir, source, pageSize]);
+
+  useEffect(() => {
+    if (page > totalPages - 1) setPage(Math.max(0, totalPages - 1));
+  }, [page, totalPages]);
+
+  const pageEntries = usePaging
+    ? limited.slice(page * pageSize!, page * pageSize! + pageSize!)
+    : limited;
+
+  const isTopInColumn = getDimensionHighlights(pageEntries);
   const headPad = compact ? "px-3 py-2" : "px-4 py-3";
   const headScorePad = compact ? "px-2 py-2" : "px-4 py-3";
+  const canPrev = page > 0;
+  const canNext = page < totalPages - 1;
 
   return (
-    <div className={cn("overflow-x-auto rounded-xl border border-border bg-card", className)}>
-      <table
-        className={cn(
-          "w-full border-collapse",
-          compact ? "table-fixed text-xs" : "min-w-[1100px] text-sm",
-        )}
-      >
-        <thead>
-          <tr
-            className={cn(
-              "border-b border-border bg-muted/40 text-left font-semibold uppercase tracking-wider",
-              compact ? "text-[10px]" : "text-[11px]",
-            )}
-          >
-            <SortableHeader
-              label="Model"
-              sortKey="name"
-              activeKey={sortKey}
-              dir={sortDir}
-              onSort={handleSort}
-              className={cn(headPad, !compact && "sticky left-0 z-10 bg-muted/40")}
-            />
-            <SortableHeader
-              label="Params"
-              sortKey="params"
-              activeKey={sortKey}
-              dir={sortDir}
-              onSort={handleSort}
-              className={headPad}
-            />
-            <SortableHeader
-              label="Org"
-              sortKey="org"
-              activeKey={sortKey}
-              dir={sortDir}
-              onSort={handleSort}
-              className={headPad}
-            />
-            <SortableHeader
-              label="Date"
-              sortKey="date"
-              activeKey={sortKey}
-              dir={sortDir}
-              onSort={handleSort}
-              className={headPad}
-            />
-            <SortableHeader
-              label="Score"
-              sortKey="overall"
-              activeKey={sortKey}
-              dir={sortDir}
-              onSort={handleSort}
-              className={cn(headScorePad, "text-center")}
-              align="center"
-            />
-            <SortableHeader
-              label="Status"
-              sortKey="status"
-              activeKey={sortKey}
-              dir={sortDir}
-              onSort={handleSort}
-              className={cn(headScorePad, "text-center")}
-              align="center"
-            />
-            {dimensions.map((d) => (
+    <div className={cn("space-y-3", className)}>
+      <div className="overflow-x-auto rounded-xl border border-border bg-card">
+        <table className={cn("w-full border-collapse", compact ? "table-fixed text-xs" : "text-sm")}>
+          <thead>
+            <tr
+              className={cn(
+                "border-b border-border bg-muted/40 text-left font-semibold uppercase tracking-wider",
+                compact ? "text-[10px]" : "text-[11px]",
+              )}
+            >
               <SortableHeader
-                key={d.key}
-                label={d.label}
-                sortKey={d.key}
+                label="Model"
+                sortKey="name"
+                activeKey={sortKey}
+                dir={sortDir}
+                onSort={handleSort}
+                className={cn(headPad, !compact && "sticky left-0 z-10 bg-muted/40")}
+              />
+              <SortableHeader
+                label="Params"
+                sortKey="params"
+                activeKey={sortKey}
+                dir={sortDir}
+                onSort={handleSort}
+                className={headPad}
+              />
+              <SortableHeader
+                label="Org"
+                sortKey="org"
+                activeKey={sortKey}
+                dir={sortDir}
+                onSort={handleSort}
+                className={headPad}
+              />
+              <SortableHeader
+                label="Date"
+                sortKey="date"
+                activeKey={sortKey}
+                dir={sortDir}
+                onSort={handleSort}
+                className={headPad}
+              />
+              <SortableHeader
+                label="Score"
+                sortKey="overall"
                 activeKey={sortKey}
                 dir={sortDir}
                 onSort={handleSort}
                 className={cn(headScorePad, "text-center")}
                 align="center"
               />
+              <SortableHeader
+                label="Status"
+                sortKey="status"
+                activeKey={sortKey}
+                dir={sortDir}
+                onSort={handleSort}
+                className={cn(headScorePad, "text-center")}
+                align="center"
+              />
+              {dimensions.map((d) => (
+                <SortableHeader
+                  key={d.key}
+                  label={d.label}
+                  sortKey={d.key}
+                  activeKey={sortKey}
+                  dir={sortDir}
+                  onSort={handleSort}
+                  className={cn(headScorePad, "text-center")}
+                  align="center"
+                />
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {pageEntries.map((entry, index) => (
+              <SummaryRow
+                key={entry.id}
+                entry={entry}
+                rank={(usePaging ? page * pageSize! : 0) + index + 1}
+                dimensions={dimensions}
+                isTopInColumn={isTopInColumn}
+                isLeader={
+                  sortKey === "overall" &&
+                  sortDir === "desc" &&
+                  (usePaging ? page : 0) === 0 &&
+                  index === 0
+                }
+                compact={compact}
+              />
             ))}
-          </tr>
-        </thead>
-        <tbody>
-          {entries.map((entry, index) => (
-            <SummaryRow
-              key={entry.id}
-              entry={entry}
-              rank={index + 1}
-              dimensions={dimensions}
-              isTopInColumn={isTopInColumn}
-              isLeader={sortKey === "overall" && sortDir === "desc" && index === 0}
-              compact={compact}
-            />
-          ))}
-        </tbody>
-      </table>
+          </tbody>
+        </table>
+      </div>
+
+      {usePaging && limited.length > pageSize! ? (
+        <div className="flex items-center justify-end gap-2">
+          <span className="text-sm text-muted-foreground tabular-nums">
+            {page + 1} of {totalPages}
+          </span>
+          <button
+            type="button"
+            aria-label="Previous page"
+            disabled={!canPrev}
+            onClick={() => setPage((current) => Math.max(0, current - 1))}
+            className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-border hover:bg-muted disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            <ChevronLeft className="h-4 w-4" />
+          </button>
+          <button
+            type="button"
+            aria-label="Next page"
+            disabled={!canNext}
+            onClick={() => setPage((current) => Math.min(totalPages - 1, current + 1))}
+            className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-border hover:bg-muted disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            <ChevronRight className="h-4 w-4" />
+          </button>
+        </div>
+      ) : null}
     </div>
   );
 }
@@ -284,9 +334,19 @@ function SummaryRow({
           >
             {String(rank).padStart(2, "0")}
           </span>
-          <span className={cn("min-w-0 truncate font-semibold", compact && "text-xs")}>
-            {entry.name}
-          </span>
+          {compact ? (
+            <span className={cn("min-w-0 truncate font-semibold", compact && "text-xs")}>
+              {entry.name}
+            </span>
+          ) : (
+            <Link
+              to="/audit/$id"
+              params={{ id: entry.reportId }}
+              className="min-w-0 truncate font-semibold hover:underline"
+            >
+              {entry.name}
+            </Link>
+          )}
         </div>
       </td>
       <td
