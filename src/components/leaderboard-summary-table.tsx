@@ -4,6 +4,7 @@ import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
 import {
   LEADERBOARD,
   LEADERBOARD_DIMENSIONS,
+  formatLeaderboardDate,
   getDimensionHighlights,
   type LeaderboardEntry,
   type LeaderboardScores,
@@ -13,14 +14,7 @@ import { cn } from "@/lib/utils";
 
 type Dimension = (typeof LEADERBOARD_DIMENSIONS)[number];
 
-type SortKey =
-  | "name"
-  | "params"
-  | "org"
-  | "date"
-  | "overall"
-  | "status"
-  | keyof LeaderboardScores;
+type SortKey = "name" | "params" | "org" | "date" | "overall" | "status" | keyof LeaderboardScores;
 type SortDir = "asc" | "desc";
 
 type LeaderboardSummaryTableProps = {
@@ -56,8 +50,8 @@ function compareEntries(a: LeaderboardEntry, b: LeaderboardEntry, key: SortKey, 
       right = b.org.toLowerCase();
       break;
     case "date":
-      left = a.date;
-      right = b.date;
+      left = a.date || "";
+      right = b.date || "";
       break;
     case "overall":
       left = a.overall;
@@ -80,12 +74,12 @@ function compareEntries(a: LeaderboardEntry, b: LeaderboardEntry, key: SortKey, 
 
 function SortIcon({ active, dir }: { active: boolean; dir: SortDir }) {
   if (!active) {
-    return <ArrowUpDown className="h-3 w-3 shrink-0 opacity-40" aria-hidden />;
+    return <ArrowUpDown className="h-3 w-3 opacity-40" aria-hidden />;
   }
   return dir === "asc" ? (
-    <ArrowUp className="h-3 w-3 shrink-0" aria-hidden />
+    <ArrowUp className="h-3 w-3" aria-hidden />
   ) : (
-    <ArrowDown className="h-3 w-3 shrink-0" aria-hidden />
+    <ArrowDown className="h-3 w-3" aria-hidden />
   );
 }
 
@@ -108,20 +102,17 @@ function SortableHeader({
 }) {
   const active = activeKey === sortKey;
   return (
-    <th
-      className={className}
-      aria-sort={active ? (dir === "asc" ? "ascending" : "descending") : "none"}
-    >
+    <th className={className} aria-sort={active ? (dir === "asc" ? "ascending" : "descending") : "none"}>
       <button
         type="button"
         onClick={() => onSort(sortKey)}
         className={cn(
-          "inline-flex max-w-full items-center gap-0.5 uppercase tracking-wider transition-colors hover:text-foreground",
-          align === "center" && "w-full justify-center",
+          "inline-flex items-center gap-1 uppercase tracking-wider transition-colors hover:text-foreground",
+          align === "center" && "justify-center w-full",
           active ? "text-foreground" : "text-muted-foreground",
         )}
       >
-        <span className="truncate">{label}</span>
+        {label}
         <SortIcon active={active} dir={dir} />
       </button>
     </th>
@@ -145,9 +136,8 @@ export function LeaderboardSummaryTable({
       return;
     }
     setSortKey(key);
-    setSortDir(
-      key === "name" || key === "params" || key === "org" || key === "date" ? "asc" : "desc",
-    );
+    // Scores default to high→low; names/orgs default A→Z.
+    setSortDir(key === "name" || key === "params" || key === "org" ? "asc" : "desc");
   }
 
   const sorted = useMemo(() => {
@@ -156,21 +146,31 @@ export function LeaderboardSummaryTable({
 
   const entries = limit ? sorted.slice(0, limit) : sorted;
   const isTopInColumn = getDimensionHighlights(entries);
-  const headPad = compact ? "px-1.5 py-2" : "px-2 py-2.5";
-  const headScorePad = compact ? "px-1 py-2" : "px-1.5 py-2.5";
+  const headPad = compact ? "px-3 py-2" : "px-4 py-3";
+  const headScorePad = compact ? "px-2 py-2" : "px-4 py-3";
 
   return (
-    <div className={cn("w-full rounded-xl border border-border bg-card", className)}>
-      <table className={cn("w-full table-fixed border-collapse", compact ? "text-[10px]" : "text-xs")}>
+    <div className={cn("overflow-x-auto rounded-xl border border-border bg-card", className)}>
+      <table
+        className={cn(
+          "w-full border-collapse",
+          compact ? "table-fixed text-xs" : "min-w-[1100px] text-sm",
+        )}
+      >
         <thead>
-          <tr className="border-b border-border bg-muted/40 text-left font-semibold uppercase tracking-wider">
+          <tr
+            className={cn(
+              "border-b border-border bg-muted/40 text-left font-semibold uppercase tracking-wider",
+              compact ? "text-[10px]" : "text-[11px]",
+            )}
+          >
             <SortableHeader
               label="Model"
               sortKey="name"
               activeKey={sortKey}
               dir={sortDir}
               onSort={handleSort}
-              className={cn(headPad, "w-[18%]")}
+              className={cn(headPad, !compact && "sticky left-0 z-10 bg-muted/40")}
             />
             <SortableHeader
               label="Params"
@@ -178,7 +178,7 @@ export function LeaderboardSummaryTable({
               activeKey={sortKey}
               dir={sortDir}
               onSort={handleSort}
-              className={cn(headPad, "w-[8%]")}
+              className={headPad}
             />
             <SortableHeader
               label="Org"
@@ -186,7 +186,7 @@ export function LeaderboardSummaryTable({
               activeKey={sortKey}
               dir={sortDir}
               onSort={handleSort}
-              className={cn(headPad, "w-[10%]")}
+              className={headPad}
             />
             <SortableHeader
               label="Date"
@@ -194,7 +194,7 @@ export function LeaderboardSummaryTable({
               activeKey={sortKey}
               dir={sortDir}
               onSort={handleSort}
-              className={cn(headPad, "w-[8%]")}
+              className={headPad}
             />
             <SortableHeader
               label="Score"
@@ -202,7 +202,7 @@ export function LeaderboardSummaryTable({
               activeKey={sortKey}
               dir={sortDir}
               onSort={handleSort}
-              className={cn(headScorePad, "w-[7%] text-center")}
+              className={cn(headScorePad, "text-center")}
               align="center"
             />
             <SortableHeader
@@ -211,7 +211,7 @@ export function LeaderboardSummaryTable({
               activeKey={sortKey}
               dir={sortDir}
               onSort={handleSort}
-              className={cn(headScorePad, "w-[7%] text-center")}
+              className={cn(headScorePad, "text-center")}
               align="center"
             />
             {dimensions.map((d) => (
@@ -261,36 +261,60 @@ function SummaryRow({
   isLeader: boolean;
   compact: boolean;
 }) {
-  const cell = compact ? "px-1.5 py-2" : "px-2 py-2.5";
-  const scoreCell = compact ? "px-1 py-2" : "px-1.5 py-2.5";
+  const cell = compact ? "px-3 py-2" : "px-4 py-3";
+  const scoreCell = compact ? "px-2 py-2" : "px-4 py-3";
 
   return (
     <tr
       className={`border-b border-border last:border-b-0 ${isLeader ? "bg-emerald-50/60 dark:bg-emerald-950/20" : ""}`}
     >
-      <td className={cell}>
-        <div className="flex min-w-0 items-center gap-1.5">
-          <span className="shrink-0 font-bold tabular-nums text-muted-foreground">
+      <td
+        className={cn(
+          cell,
+          !compact && "sticky left-0 z-10",
+          !compact && (isLeader ? "bg-emerald-50/60 dark:bg-emerald-950/20" : "bg-card"),
+        )}
+      >
+        <div className={cn("flex items-center", compact ? "gap-2" : "gap-3")}>
+          <span
+            className={cn(
+              "font-bold tabular-nums text-muted-foreground",
+              compact ? "text-[10px]" : "text-xs",
+            )}
+          >
             {String(rank).padStart(2, "0")}
           </span>
-          <span className="min-w-0 truncate font-semibold" title={entry.name}>
+          <span className={cn("min-w-0 truncate font-semibold", compact && "text-xs")}>
             {entry.name}
           </span>
         </div>
       </td>
-      <td className={cn(cell, "truncate tabular-nums text-muted-foreground")} title={entry.params}>
+      <td
+        className={cn(
+          cell,
+          "truncate tabular-nums text-muted-foreground",
+          compact ? "text-[10px]" : "text-xs",
+        )}
+      >
         {entry.params}
       </td>
-      <td className={cn(cell, "truncate text-muted-foreground")} title={entry.org}>
+      <td className={cn(cell, "truncate text-muted-foreground", compact && "text-xs")}>
         {entry.org}
       </td>
-      <td className={cn(cell, "tabular-nums text-muted-foreground whitespace-nowrap")}>
-        {entry.date}
+      <td
+        className={cn(
+          cell,
+          "whitespace-nowrap tabular-nums text-muted-foreground",
+          compact ? "text-[10px]" : "text-xs",
+        )}
+      >
+        {formatLeaderboardDate(entry.date)}
       </td>
       <td className={cn(scoreCell, "text-center")}>
         <span
           className={cn(
-            "inline-flex items-center justify-center rounded px-1.5 py-0.5 font-bold tabular-nums",
+            "inline-flex items-center justify-center rounded font-bold tabular-nums",
+            compact ? "min-w-10 px-1.5 py-0.5 text-xs" : "min-w-12 px-2 py-1 text-sm",
             isLeader &&
               "bg-emerald-100 text-emerald-900 dark:bg-emerald-950/50 dark:text-emerald-300",
           )}
@@ -307,7 +331,8 @@ function SummaryRow({
           <td key={dimension.key} className={cn(scoreCell, "text-center")}>
             <span
               className={cn(
-                "inline-flex items-center justify-center rounded px-1.5 py-0.5 font-semibold tabular-nums",
+                "inline-flex items-center justify-center rounded font-semibold tabular-nums",
+                compact ? "min-w-10 px-1.5 py-0.5 text-xs" : "min-w-12 px-2 py-1 text-sm",
                 highlighted &&
                   "bg-emerald-100 text-emerald-900 dark:bg-emerald-950/50 dark:text-emerald-300",
               )}
@@ -324,7 +349,7 @@ function SummaryRow({
 function StatusBadge({ status, compact }: { status: "PASS" | "WARN" | "FAIL"; compact: boolean }) {
   const className = cn(
     "inline-flex rounded-full font-bold tracking-wide",
-    compact ? "px-1.5 py-0.5 text-[9px]" : "px-2 py-0.5 text-[10px]",
+    compact ? "px-2 py-0.5 text-[10px]" : "px-2.5 py-1 text-[11px]",
   );
 
   if (status === "PASS") {
