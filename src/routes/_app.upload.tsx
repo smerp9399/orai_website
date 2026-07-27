@@ -83,9 +83,8 @@ function UploadPage() {
         Submit a model for audit
       </h1>
       <p className="mt-3 text-muted-foreground">
-        ORAI validates your Hugging Face repo, opens a live Seatbelt report, and gives you the exact{" "}
-        <span className="font-mono text-foreground">pip install seatbelt</span> command to run the
-        audit on your own GPU or inference endpoint.
+        ORAI validates your Hugging Face repo, queues the trusted Seatbelt runner, and opens a live
+        report. Verified scores are written only by that runner.
       </p>
       <p className="mt-2 text-sm text-muted-foreground">
         Powered by{" "}
