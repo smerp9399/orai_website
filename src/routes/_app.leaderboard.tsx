@@ -5,7 +5,6 @@ import { Fragment } from "react";
 import { LeaderboardSummaryTable } from "@/components/leaderboard-summary-table";
 import { listVerifiedLeaderboard } from "@/lib/api/audit.functions";
 import {
-  LEADERBOARD,
   PROBE_CATEGORIES,
   auditToLeaderboardEntry,
   formatProbeScore,
@@ -20,9 +19,9 @@ export const Route = createFileRoute("/_app/leaderboard")({
       const fromRunner = verified
         .map(auditToLeaderboardEntry)
         .filter((entry): entry is LeaderboardEntry => entry != null);
-      return { verified: fromRunner };
+      return { entries: fromRunner };
     } catch {
-      return { verified: [] as LeaderboardEntry[] };
+      return { entries: [] as LeaderboardEntry[] };
     }
   },
   head: () => ({
@@ -39,13 +38,7 @@ export const Route = createFileRoute("/_app/leaderboard")({
 });
 
 function Leaderboard() {
-  const { verified } = Route.useLoaderData();
-  // Verified runner results first; keep static seed until enough public audits exist.
-  const seen = new Set(verified.map((entry) => entry.name.toLowerCase()));
-  const entries = [
-    ...verified,
-    ...LEADERBOARD.filter((entry) => !seen.has(entry.name.toLowerCase())),
-  ];
+  const { entries } = Route.useLoaderData();
 
   return (
     <div className="mx-auto max-w-7xl px-6 py-12 font-pretendard">
@@ -60,10 +53,11 @@ function Leaderboard() {
       </h1>
       <p className="mt-2 max-w-3xl text-muted-foreground">
         Models ranked by Seatbelt scores from the trusted ORAI runner. Public submissions must use a
-        Hugging Face model pointer, user-uploaded JSON is never accepted due to contamination concerns.
-        {verified.length > 0
-          ? ` ${verified.length} verified runner result${verified.length === 1 ? "" : "s"} shown.`
-          : " Seed rows remain until verified audits land."}
+        Hugging Face model pointer, user-uploaded JSON is never accepted due to contamination
+        concerns.
+        {entries.length > 0
+          ? ` Showing ${entries.length} verified result${entries.length === 1 ? "" : "s"}.`
+          : " No verified public audits yet."}
       </p>
 
       <LeaderboardSummaryTable className="mt-10" entries={entries} />
@@ -98,7 +92,7 @@ function Leaderboard() {
                     {showCategory && (
                       <tr className="bg-secondary/50">
                         <td
-                          colSpan={entries.length + 1}
+                          colSpan={Math.max(entries.length, 1) + 1}
                           className="sticky left-0 px-4 py-2 text-[11px] font-bold tracking-wider text-foreground"
                         >
                           {probe.category}

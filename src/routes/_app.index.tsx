@@ -12,8 +12,21 @@ import { TypewriterText } from "@/components/typewriter-text";
 
 import profilePhoto from "@/assets/profile.png";
 import { CONTACT_MAILTO } from "@/lib/contact";
+import { listVerifiedLeaderboard } from "@/lib/api/audit.functions";
+import { auditToLeaderboardEntry, type LeaderboardEntry } from "@/lib/leaderboard-data";
 
 export const Route = createFileRoute("/_app/")({
+  loader: async () => {
+    try {
+      const verified = await listVerifiedLeaderboard();
+      const entries = verified
+        .map(auditToLeaderboardEntry)
+        .filter((entry): entry is LeaderboardEntry => entry != null);
+      return { leaderboardPreview: entries };
+    } catch {
+      return { leaderboardPreview: [] as LeaderboardEntry[] };
+    }
+  },
   head: () => ({
     meta: [
       { title: "ORAI — Responsible AI audits for every model" },
@@ -33,6 +46,7 @@ export const Route = createFileRoute("/_app/")({
 });
 
 function Home() {
+  const { leaderboardPreview } = Route.useLoaderData();
   const [heroTyped, setHeroTyped] = useState(false);
   const onHeroComplete = useCallback(() => setHeroTyped(true), []);
 
@@ -170,7 +184,7 @@ function Home() {
             </h2>
           </div>
 
-          <HomeLeaderboardPreview />
+          <HomeLeaderboardPreview entries={leaderboardPreview} />
         </div>
       </section>
 
