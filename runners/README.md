@@ -10,8 +10,9 @@ model pointer on the website; they never upload JSON scorecards.
    - `SUPABASE_SERVICE_ROLE_KEY`
    - `RUNNER_SECRET` (long random string)
    - `GITHUB_DISPATCH_TOKEN` (PAT with `repo` scope to trigger workflows)
-   - `GITHUB_DISPATCH_REPO` (e.g. `your-org/orai_website`)
-3. In this GitHub repo → Settings → Secrets and variables → Actions, set:
+   - `GITHUB_DISPATCH_REPO` = `o-rai/orai_website`
+3. In the **canonical** GitHub repo [`o-rai/orai_website`](https://github.com/o-rai/orai_website)
+   → Settings → Secrets and variables → Actions, set:
    - `ORAI_API_BASE` = `https://www.tryorai.com` (no trailing slash)
    - `RUNNER_SECRET` = same value as Vercel
    - `HF_TOKEN` = Hugging Face token (needed for Inference API / gated models)
