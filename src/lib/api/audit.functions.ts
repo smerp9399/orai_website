@@ -116,10 +116,15 @@ export const submitAudit = createServerFn({ method: "POST" })
           : "GitHub Actions dispatch skipped. Set GITHUB_DISPATCH_TOKEN and GITHUB_DISPATCH_REPO on Vercel.";
         const service = getSupabaseServiceClient();
         if (service) {
-          await service.from("audits").update({ error: message }).eq("id", inserted.id);
+          // Mark failed so this attempt does not consume free-tier quota.
+          await service
+            .from("audits")
+            .update({ status: "failed", error: message })
+            .eq("id", inserted.id);
         }
         return {
           ...rowToAuditRecord(inserted as AuditRow),
+          status: "failed",
           error: message,
         };
       }

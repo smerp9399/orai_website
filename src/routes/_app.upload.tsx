@@ -113,7 +113,7 @@ function UploadPage() {
         ) : (
           <>
             Free tier: {freeTier.used} of {freeTier.limit} model audits used in the last{" "}
-            {freeTier.windowDays} calendar days
+            {freeTier.windowDays} calendar days (failed attempts do not count)
             {atLimit ? (
               <>
                 {" "}

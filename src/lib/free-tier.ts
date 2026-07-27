@@ -57,11 +57,13 @@ export async function countAuditsInFreeTierWindow(
   now = new Date(),
 ): Promise<number> {
   const since = freeTierWindowStart(now).toISOString();
+  // Failed runner/dispatch attempts do not consume free-tier quota.
   const { count, error } = await supabase
     .from("audits")
     .select("id", { count: "exact", head: true })
     .eq("user_id", userId)
-    .gte("created_at", since);
+    .gte("created_at", since)
+    .neq("status", "failed");
 
   if (error) {
     throw new Error(error.message);
