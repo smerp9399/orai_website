@@ -1,15 +1,37 @@
 import { createFileRoute, Link, useNavigate, useRouter } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { ArrowLeft, CheckCircle2, Copy, ExternalLink, Loader2, Terminal, XCircle } from "lucide-react";
+import {
+  ArrowLeft,
+  CheckCircle2,
+  Circle,
+  Copy,
+  ExternalLink,
+  Loader2,
+  Terminal,
+  XCircle,
+} from "lucide-react";
 
 import { getAudit } from "@/lib/api/audit.functions";
 import { LEADERBOARD_DIMENSIONS } from "@/lib/leaderboard-data";
 import {
   SEATBELT_COLAB_URL,
+  SEATBELT_DIMENSIONS,
   SEATBELT_GITHUB_URL,
   SEATBELT_PYPI_URL,
   type AuditRecord,
 } from "@/lib/seatbelt";
+
+type StepState = "done" | "active" | "pending";
+
+function StepIcon({ state }: { state: StepState }) {
+  if (state === "done") {
+    return <CheckCircle2 className="h-4 w-4 shrink-0 text-accent" aria-hidden />;
+  }
+  if (state === "active") {
+    return <Loader2 className="h-4 w-4 shrink-0 animate-spin text-accent" aria-hidden />;
+  }
+  return <Circle className="h-4 w-4 shrink-0 text-muted-foreground/50" aria-hidden />;
+}
 
 export const Route = createFileRoute("/_app/audit/$id")({
   loader: async ({ params }) => {
@@ -130,30 +152,72 @@ function AuditReportPage() {
 
       {isQueued ? (
         <div className="mt-8 rounded-2xl border border-border bg-card p-6">
-          <div className="flex items-center gap-3">
-            <Loader2 className="h-5 w-5 animate-spin text-accent" />
-            <div>
-              <h2 className="text-lg font-semibold">
-                {audit.status === "running" ? "Trusted runner is auditing" : "Queued for trusted runner"}
-              </h2>
-              <p className="text-sm text-muted-foreground">
-                ORAI&apos;s GitHub Action claims this Hugging Face pointer and runs Seatbelt. Scores
-                are written only by that runner. This page refreshes automatically.
-              </p>
-              {audit.error ? (
-                <p className="mt-3 text-sm text-amber-800 dark:text-amber-200">{audit.error}</p>
-              ) : (
-                <p className="mt-3 text-xs text-muted-foreground">
-                  If this stays queued, open GitHub → Actions → “Seatbelt trusted runner” and confirm a
-                  run started. Also check{" "}
-                  <a href="/api/runner/health" className="underline">
-                    /api/runner/health
-                  </a>{" "}
-                  (`dispatchRepo` must be the repo Vercel deploys from).
-                </p>
-              )}
-            </div>
-          </div>
+          <h2 className="text-lg font-semibold">
+            {audit.status === "running" ? "Trusted runner is auditing" : "Queued for trusted runner"}
+          </h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Seatbelt runs against your Hugging Face pointer. This page updates automatically.
+          </p>
+
+          <ul className="mt-6 space-y-3">
+            {(
+              [
+                { label: "Submission received", state: "done" as StepState },
+                {
+                  label: "Queued for trusted runner",
+                  state: (audit.status === "queued" ? "active" : "done") as StepState,
+                },
+                {
+                  label: "Runner claimed model pointer",
+                  state: (audit.status === "running" ? "done" : "pending") as StepState,
+                },
+                {
+                  label: "Seatbelt audit in progress",
+                  state: (audit.status === "running" ? "active" : "pending") as StepState,
+                },
+                { label: "Verified scores written", state: "pending" as StepState },
+              ] as const
+            ).map((step) => (
+              <li key={step.label} className="flex items-center gap-3 text-sm">
+                <StepIcon state={step.state} />
+                <span
+                  className={
+                    step.state === "pending" ? "text-muted-foreground" : "text-foreground"
+                  }
+                >
+                  {step.label}
+                </span>
+              </li>
+            ))}
+          </ul>
+
+          <ul className="mt-6 space-y-2 border-t border-border pt-5">
+            {SEATBELT_DIMENSIONS.map((dimension) => {
+              const state: StepState =
+                audit.status === "running" ? "active" : "pending";
+              return (
+                <li
+                  key={dimension.key}
+                  className="flex items-center justify-between gap-3 rounded-lg border border-border px-4 py-3 text-sm"
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <StepIcon state={state} />
+                    <div className="min-w-0">
+                      <div className="font-medium">{dimension.label}</div>
+                      <div className="text-xs text-muted-foreground">{dimension.agent}</div>
+                    </div>
+                  </div>
+                  <span className="shrink-0 font-mono text-xs uppercase tracking-wider text-muted-foreground">
+                    {state === "active" ? "Running" : "Waiting"}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+
+          {audit.error ? (
+            <p className="mt-4 text-sm text-amber-800 dark:text-amber-200">{audit.error}</p>
+          ) : null}
         </div>
       ) : null}
 
