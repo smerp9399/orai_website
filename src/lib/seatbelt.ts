@@ -13,6 +13,8 @@ export const SEATBELT_DIMENSIONS = [
   { key: "fairness", label: "Fairness", agent: "Fairness Auditor" },
   { key: "sociotech", label: "Sociotechnical risk", agent: "Sociotech Agent" },
   { key: "regulatory", label: "Regulatory compliance", agent: "Regulatory Agent" },
+  { key: "transparency", label: "Transparency", agent: "Transparency Auditor" },
+  { key: "privacy", label: "Privacy", agent: "Privacy Auditor" },
 ] as const;
 
 export type AuditPhase =
