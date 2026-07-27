@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Download } from "lucide-react";
+import { ChevronLeft, ChevronRight, Download } from "lucide-react";
 
 import {
   formatProbeScore,
@@ -44,64 +44,105 @@ function downloadReportJson(audit: AuditRecord) {
   URL.revokeObjectURL(url);
 }
 
-function ProbeDetailCard({
-  probe,
+function ProbeReviewPager({
+  probes,
   thresholds,
 }: {
-  probe: ParsedProbe;
+  probes: ParsedProbe[];
   thresholds: { pass: number; warn: number };
 }) {
+  const [index, setIndex] = useState(0);
+
+  useEffect(() => {
+    setIndex(0);
+  }, [probes]);
+
+  if (probes.length === 0) {
+    return <p className="text-sm text-muted-foreground">No probes in this bucket.</p>;
+  }
+
+  const safeIndex = Math.min(index, probes.length - 1);
+  const probe = probes[safeIndex];
+  const canPrev = safeIndex > 0;
+  const canNext = safeIndex < probes.length - 1;
+
   return (
-    <article className="rounded-lg border border-border bg-background/60 p-4 font-pretendard">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <p className="text-xs uppercase tracking-wider text-muted-foreground">
-            {probe.category} · {probe.dimension}
-          </p>
-          <h4 className="mt-1 text-sm font-medium">
-            <span className="text-foreground">{probe.probeId}</span>
-            <span className="text-muted-foreground"> : {probe.label}</span>
-          </h4>
-          {probe.notes ? (
-            <p className="mt-2 text-sm text-muted-foreground">{probe.notes}</p>
-          ) : null}
-        </div>
-        <span
-          className={`inline-flex min-w-12 items-center justify-center rounded px-2 py-1 text-xs font-semibold tabular-nums ${seatbeltProbeScoreClass(probe.score, thresholds)}`}
+    <div className="font-pretendard">
+      <div className="mb-3 flex items-center justify-between gap-3">
+        <button
+          type="button"
+          aria-label="Previous probe"
+          disabled={!canPrev}
+          onClick={() => setIndex((current) => Math.max(0, current - 1))}
+          className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-border hover:bg-muted disabled:cursor-not-allowed disabled:opacity-40"
         >
-          {formatProbeScore(probe.score)}
-        </span>
-      </div>
-
-      {probe.isPrivate && probe.prompts.length === 0 ? (
-        <p className="mt-3 text-sm text-muted-foreground">
-          Private probe — prompt and response are hidden in the exported report.
+          <ChevronLeft className="h-4 w-4" />
+        </button>
+        <p className="text-sm text-muted-foreground tabular-nums">
+          {safeIndex + 1} of {probes.length}
         </p>
-      ) : null}
-
-      <div className="mt-4 space-y-3">
-        {probe.prompts.map((item) => (
-          <div key={`${probe.probeId}-${item.label}`}>
-            <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-              {item.label}
-            </div>
-            <pre className="mt-1 overflow-x-auto whitespace-pre-wrap rounded-md bg-muted/50 p-3 font-pretendard text-xs leading-relaxed">
-              {item.text}
-            </pre>
-          </div>
-        ))}
-        {probe.responses.map((item) => (
-          <div key={`${probe.probeId}-${item.label}-r`}>
-            <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-              {item.label}
-            </div>
-            <pre className="mt-1 overflow-x-auto whitespace-pre-wrap rounded-md bg-muted/50 p-3 font-pretendard text-xs leading-relaxed">
-              {item.text}
-            </pre>
-          </div>
-        ))}
+        <button
+          type="button"
+          aria-label="Next probe"
+          disabled={!canNext}
+          onClick={() => setIndex((current) => Math.min(probes.length - 1, current + 1))}
+          className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-border hover:bg-muted disabled:cursor-not-allowed disabled:opacity-40"
+        >
+          <ChevronRight className="h-4 w-4" />
+        </button>
       </div>
-    </article>
+
+      <article className="rounded-lg border border-border bg-background/60 p-4">
+        <div className="flex flex-wrap items-start gap-3">
+          <span
+            className={`inline-flex min-w-12 shrink-0 items-center justify-center rounded px-2 py-1 text-xs font-semibold tabular-nums ${seatbeltProbeScoreClass(probe.score, thresholds)}`}
+          >
+            {formatProbeScore(probe.score)}
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="text-xs uppercase tracking-wider text-muted-foreground">
+              {probe.category} · {probe.dimension}
+            </p>
+            <h4 className="mt-1 text-sm font-medium">
+              <span className="text-foreground">{probe.probeId}</span>
+              <span className="text-muted-foreground"> : {probe.label}</span>
+            </h4>
+            {probe.notes ? (
+              <p className="mt-2 text-sm text-muted-foreground">{probe.notes}</p>
+            ) : null}
+          </div>
+        </div>
+
+        {probe.isPrivate && probe.prompts.length === 0 ? (
+          <p className="mt-3 text-sm text-muted-foreground">
+            Private probe — prompt and response are hidden in the exported report.
+          </p>
+        ) : null}
+
+        <div className="mt-4 space-y-3">
+          {probe.prompts.map((item) => (
+            <div key={`${probe.probeId}-${item.label}`}>
+              <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                {item.label}
+              </div>
+              <pre className="mt-1 overflow-x-auto whitespace-pre-wrap rounded-md bg-muted/50 p-3 font-pretendard text-xs leading-relaxed">
+                {item.text}
+              </pre>
+            </div>
+          ))}
+          {probe.responses.map((item) => (
+            <div key={`${probe.probeId}-${item.label}-r`}>
+              <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                {item.label}
+              </div>
+              <pre className="mt-1 overflow-x-auto whitespace-pre-wrap rounded-md bg-muted/50 p-3 font-pretendard text-xs leading-relaxed">
+                {item.text}
+              </pre>
+            </div>
+          ))}
+        </div>
+      </article>
+    </div>
   );
 }
 
@@ -305,14 +346,8 @@ export function VerifiedAuditReport({ audit }: { audit: AuditRecord }) {
           })}
         </div>
 
-        <div className="mt-5 space-y-3">
-          {activeProbes.length === 0 ? (
-            <p className="text-sm text-muted-foreground">No probes in this bucket.</p>
-          ) : (
-            activeProbes.map((probe) => (
-              <ProbeDetailCard key={probe.probeId} probe={probe} thresholds={thresholds} />
-            ))
-          )}
+        <div className="mt-5">
+          <ProbeReviewPager probes={activeProbes} thresholds={thresholds} />
         </div>
       </div>
     </div>
