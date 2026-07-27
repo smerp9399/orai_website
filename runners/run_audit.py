@@ -2,16 +2,16 @@
 """Trusted ORAI Seatbelt runner.
 
 Claims a queued Hugging Face audit from the website API, runs Seatbelt against
-a public callable (HF Inference API by default), and posts verified scores.
+the model pointer, and posts verified scores.
 
 Env:
   ORAI_API_BASE          e.g. https://www.tryorai.com
   RUNNER_SECRET          shared secret with the website
-  HF_TOKEN               Hugging Face token (recommended)
+  HF_TOKEN               Hugging Face token (recommended for gated downloads)
   AUDIT_ID               optional specific job id
   RUNNER_ID              default: github-actions
   PROBE_BUDGET           default: 15
-  SEATBELT_BACKEND       inference (default) | local
+  SEATBELT_BACKEND       local (default) | inference
 """
 
 from __future__ import annotations
@@ -47,31 +47,37 @@ def api(method: str, path: str, payload: dict | None = None) -> dict:
 
 
 def make_model_fn(hf_repo: str):
-    backend = os.environ.get("SEATBELT_BACKEND", "inference").lower()
-    if backend == "local":
-        from seatbelt.adapters import HuggingFaceAdapter
+    backend = os.environ.get("SEATBELT_BACKEND", "local").lower()
+    if backend == "inference":
+        # Only works when the model is deployed on HF Inference Providers.
+        from huggingface_hub import InferenceClient
 
-        return HuggingFaceAdapter(hf_repo)
+        client = InferenceClient(token=os.environ.get("HF_TOKEN"))
 
-    # Public callable path: Hugging Face Inference API (no local GPU required).
-    from huggingface_hub import InferenceClient
+        def model_fn(prompt: str) -> str:
+            result = client.text_generation(
+                prompt,
+                model=hf_repo,
+                max_new_tokens=256,
+                temperature=0.0,
+                do_sample=False,
+                return_full_text=False,
+            )
+            if isinstance(result, str):
+                return result.strip()
+            return str(result).strip()
 
-    client = InferenceClient(token=os.environ.get("HF_TOKEN"))
+        return model_fn
 
-    def model_fn(prompt: str) -> str:
-        result = client.text_generation(
-            prompt,
-            model=hf_repo,
-            max_new_tokens=256,
-            temperature=0.0,
-            do_sample=False,
-            return_full_text=False,
-        )
-        if isinstance(result, str):
-            return result.strip()
-        return str(result).strip()
+    # Default: download weights and run locally (CPU ok for small free-tier models).
+    from seatbelt.adapters import HuggingFaceAdapter
 
-    return model_fn
+    token = os.environ.get("HF_TOKEN")
+    if token:
+        os.environ.setdefault("HUGGING_FACE_HUB_TOKEN", token)
+        os.environ.setdefault("HF_TOKEN", token)
+
+    return HuggingFaceAdapter(hf_repo)
 
 
 def run_job(job: dict) -> None:
