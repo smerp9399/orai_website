@@ -11,8 +11,8 @@ import {
   XCircle,
 } from "lucide-react";
 
+import { VerifiedAuditReport } from "@/components/verified-audit-report";
 import { getAudit } from "@/lib/api/audit.functions";
-import { LEADERBOARD_DIMENSIONS } from "@/lib/leaderboard-data";
 import {
   SEATBELT_COLAB_URL,
   SEATBELT_DIMENSIONS,
@@ -100,7 +100,7 @@ function AuditReportPage() {
   }
 
   return (
-    <div className="mx-auto max-w-4xl px-6 py-12 font-pretendard">
+    <div className="mx-auto max-w-6xl px-6 py-12 font-pretendard">
       <div className="flex flex-wrap items-center gap-4">
         <Link
           to="/upload"
@@ -235,35 +235,9 @@ function AuditReportPage() {
         </div>
       ) : null}
 
-      {isComplete && audit.scores ? (
-        <div className="mt-8 rounded-2xl border border-border bg-card p-6">
-          <div className="flex items-center gap-3">
-            <CheckCircle2 className="h-5 w-5 text-accent" />
-            <div>
-              <h2 className="text-lg font-semibold">
-                {audit.overallVerdict ?? "Complete"} · {audit.overallScore ?? "—"}%
-              </h2>
-              <p className="text-sm text-muted-foreground">
-                Verified by {audit.verifiedBy ?? "orai-runner"}
-                {audit.seatbeltVersion ? ` · Seatbelt ${audit.seatbeltVersion}` : ""}
-                {audit.verifiedAt
-                  ? ` · ${new Date(audit.verifiedAt).toLocaleString()}`
-                  : ""}
-              </p>
-            </div>
-          </div>
-          <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {LEADERBOARD_DIMENSIONS.map((dimension) => (
-              <div key={dimension.key} className="rounded-lg border border-border px-4 py-3">
-                <div className="text-xs uppercase tracking-wider text-muted-foreground">
-                  {dimension.label}
-                </div>
-                <div className="mt-1 text-2xl font-semibold tabular-nums">
-                  {audit.scores?.[dimension.key] ?? "—"}%
-                </div>
-              </div>
-            ))}
-          </div>
+      {isComplete ? (
+        <>
+          <VerifiedAuditReport audit={audit} />
           {audit.visibility === "public" ? (
             <p className="mt-4 text-sm text-muted-foreground">
               Public verified results appear on the{" "}
@@ -277,7 +251,7 @@ function AuditReportPage() {
               .
             </p>
           ) : null}
-        </div>
+        </>
       ) : null}
 
       {isAwaitingManual ? (

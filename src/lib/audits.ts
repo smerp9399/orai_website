@@ -52,6 +52,7 @@ export function rowToAuditRecord(row: AuditRow): AuditRecord {
     overallVerdict: row.overall_verdict ?? undefined,
     scores: row.scores ?? undefined,
     probes: row.probes ?? undefined,
+    reportJson: row.report_json ?? undefined,
     seatbeltVersion: row.seatbelt_version ?? undefined,
     modelRevision: row.model_revision ?? undefined,
     probeBudget: row.probe_budget ?? undefined,

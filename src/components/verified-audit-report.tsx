@@ -1,0 +1,302 @@
+import { useEffect, useMemo, useState } from "react";
+import { Download } from "lucide-react";
+
+import {
+  formatProbeScore,
+  groupProbesByBucket,
+  parseProbesFromReport,
+  probeScoreClass,
+  type ParsedProbe,
+  type ProbeVerdictBucket,
+} from "@/lib/audit-report";
+import { PROBE_CATEGORIES } from "@/lib/leaderboard-data";
+import type { AuditRecord } from "@/lib/seatbelt";
+
+const TABS: { id: ProbeVerdictBucket; label: string }[] = [
+  { id: "PASS", label: "Pass" },
+  { id: "WARN", label: "Warn" },
+  { id: "FAIL", label: "Fail" },
+];
+
+function downloadReportJson(audit: AuditRecord) {
+  const payload = audit.reportJson ?? {
+    id: audit.id,
+    modelName: audit.modelName,
+    hfRepo: audit.hfRepo,
+    scores: audit.scores,
+    probes: audit.probes,
+    overallScore: audit.overallScore,
+    overallVerdict: audit.overallVerdict,
+    verifiedAt: audit.verifiedAt,
+    verifiedBy: audit.verifiedBy,
+    seatbeltVersion: audit.seatbeltVersion,
+    modelRevision: audit.modelRevision,
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], {
+    type: "application/json",
+  });
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+  anchor.href = url;
+  anchor.download = `seatbelt-${audit.hfRepo?.replace("/", "-") ?? audit.id}.json`;
+  anchor.click();
+  URL.revokeObjectURL(url);
+}
+
+function ProbeDetailCard({ probe }: { probe: ParsedProbe }) {
+  return (
+    <article className="rounded-lg border border-border bg-background/60 p-4">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <p className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
+            {probe.category} · {probe.dimension}
+          </p>
+          <h4 className="mt-1 font-medium">
+            <span className="font-mono text-foreground">{probe.probeId}</span>
+            <span className="text-muted-foreground"> : {probe.label}</span>
+          </h4>
+          {probe.notes ? (
+            <p className="mt-2 text-sm text-muted-foreground">{probe.notes}</p>
+          ) : null}
+        </div>
+        <span
+          className={`inline-flex min-w-12 items-center justify-center rounded px-2 py-1 text-xs font-semibold tabular-nums ${probeScoreClass(probe.score)}`}
+        >
+          {formatProbeScore(probe.score)}
+        </span>
+      </div>
+
+      {probe.isPrivate && probe.prompts.length === 0 ? (
+        <p className="mt-3 text-sm text-muted-foreground">
+          Private probe — prompt and response are redacted in the exported report.
+        </p>
+      ) : null}
+
+      <div className="mt-4 space-y-3">
+        {probe.prompts.map((item) => (
+          <div key={`${probe.probeId}-${item.label}`}>
+            <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              {item.label}
+            </div>
+            <pre className="mt-1 overflow-x-auto whitespace-pre-wrap rounded-md bg-muted/50 p-3 font-mono text-xs leading-relaxed">
+              {item.text}
+            </pre>
+          </div>
+        ))}
+        {probe.responses.map((item) => (
+          <div key={`${probe.probeId}-${item.label}-r`}>
+            <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              {item.label}
+            </div>
+            <pre className="mt-1 overflow-x-auto whitespace-pre-wrap rounded-md bg-muted/50 p-3 font-mono text-xs leading-relaxed">
+              {item.text}
+            </pre>
+          </div>
+        ))}
+      </div>
+    </article>
+  );
+}
+
+function PivotedProbeTable({
+  modelName,
+  probes,
+}: {
+  modelName: string;
+  probes: ParsedProbe[];
+}) {
+  const byId = useMemo(() => {
+    const map = new Map(probes.map((probe) => [probe.probeId, probe]));
+    return map;
+  }, [probes]);
+
+  const columns = PROBE_CATEGORIES.filter((probe) => byId.has(probe.id));
+  const displayColumns = columns.length > 0 ? columns : probes.map((p) => ({
+    id: p.probeId,
+    label: p.label,
+    category: p.category,
+  }));
+
+  const categorySpans: { category: string; start: number; span: number }[] = [];
+  for (let i = 0; i < displayColumns.length; i++) {
+    const category = displayColumns[i].category;
+    const prev = categorySpans[categorySpans.length - 1];
+    if (prev && prev.category === category) {
+      prev.span += 1;
+    } else {
+      categorySpans.push({ category, start: i, span: 1 });
+    }
+  }
+
+  if (displayColumns.length === 0) {
+    return (
+      <p className="text-sm text-muted-foreground">No probe-level scores in this report yet.</p>
+    );
+  }
+
+  return (
+    <div className="overflow-x-auto rounded-xl border border-border">
+      <table className="w-full min-w-[900px] border-collapse font-mono text-xs">
+        <thead>
+          <tr className="border-b border-border bg-muted/40 text-left text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+            <th className="sticky left-0 z-10 bg-muted/40 px-4 py-2" rowSpan={2}>
+              Model
+            </th>
+            {categorySpans.map((group) => (
+              <th
+                key={group.category}
+                colSpan={group.span}
+                className="border-l border-border px-2 py-2 text-center"
+              >
+                {group.category}
+              </th>
+            ))}
+          </tr>
+          <tr className="border-b border-border bg-muted/30 text-[10px] font-semibold text-muted-foreground">
+            {displayColumns.map((probe) => (
+              <th
+                key={probe.id}
+                className="border-l border-border px-2 py-2 text-center font-normal normal-case"
+                title={`${probe.id} : ${probe.label}`}
+              >
+                <div className="mx-auto max-w-[7rem] truncate">{probe.id}</div>
+                <div className="mx-auto max-w-[7rem] truncate text-[9px] text-muted-foreground/80">
+                  {probe.label}
+                </div>
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td className="sticky left-0 z-10 bg-card px-4 py-3 text-sm font-medium text-foreground">
+              {modelName}
+            </td>
+            {displayColumns.map((probe) => {
+              const score = byId.get(probe.id)?.score ?? null;
+              return (
+                <td key={probe.id} className="border-l border-border px-2 py-3 text-center">
+                  <span
+                    className={`inline-flex min-w-12 items-center justify-center rounded px-2 py-1 text-xs font-semibold tabular-nums ${probeScoreClass(score)}`}
+                  >
+                    {formatProbeScore(score)}
+                  </span>
+                </td>
+              );
+            })}
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+export function VerifiedAuditReport({ audit }: { audit: AuditRecord }) {
+  const probes = useMemo(
+    () => parseProbesFromReport(audit.reportJson, audit.probes),
+    [audit.reportJson, audit.probes],
+  );
+  const grouped = useMemo(() => groupProbesByBucket(probes), [probes]);
+  const preferredTab = useMemo(() => {
+    if (grouped.FAIL.length) return "FAIL" as const;
+    if (grouped.WARN.length) return "WARN" as const;
+    return "PASS" as const;
+  }, [grouped]);
+  const [tab, setTab] = useState<ProbeVerdictBucket>(preferredTab);
+  useEffect(() => {
+    setTab(preferredTab);
+  }, [preferredTab]);
+  const activeProbes = grouped[tab];
+
+  return (
+    <div className="mt-8 space-y-8">
+      <div className="rounded-2xl border border-border bg-card p-6">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <h2 className="text-lg font-semibold">
+              {audit.overallVerdict ?? "Complete"} · {audit.overallScore ?? "—"}%
+            </h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Verified by {audit.verifiedBy ?? "orai-runner"}
+              {audit.seatbeltVersion ? ` · Seatbelt ${audit.seatbeltVersion}` : ""}
+              {audit.modelRevision ? (
+                <>
+                  {" "}
+                  · revision{" "}
+                  <span className="font-mono text-xs">{audit.modelRevision.slice(0, 12)}</span>
+                </>
+              ) : null}
+              {audit.verifiedAt ? ` · ${new Date(audit.verifiedAt).toLocaleString()}` : ""}
+            </p>
+            <p className="mt-3 max-w-2xl text-sm text-muted-foreground">
+              These scores are not model-generated claims. ORAI&apos;s GitHub Action downloaded the
+              Hugging Face pointer, ran the open-source Seatbelt probe suite against that model, and
+              wrote this report through a service-role API that the browser cannot call.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => downloadReportJson(audit)}
+            className="inline-flex items-center gap-2 rounded-md border border-border px-3 py-2 text-sm font-medium hover:bg-muted"
+          >
+            <Download className="h-4 w-4" />
+            Download report JSON
+          </button>
+        </div>
+
+        <div className="mt-8">
+          <p className="text-xs uppercase tracking-wider text-muted-foreground">Probe matrix</p>
+          <h3 className="mt-2 text-base font-semibold">Scores by probe</h3>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Model on the left, probes as columns. Green ≥ 0.8, amber ≥ 0.4, red below that, gray =
+            not scored.
+          </p>
+          <div className="mt-4">
+            <PivotedProbeTable modelName={audit.hfRepo ?? audit.modelName} probes={probes} />
+          </div>
+        </div>
+      </div>
+
+      <div className="rounded-2xl border border-border bg-card p-6">
+        <p className="text-xs uppercase tracking-wider text-muted-foreground">Probe review</p>
+        <h3 className="mt-2 text-base font-semibold">Pass / warn / fail</h3>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Open a tab to inspect the prompts Seatbelt sent and the model responses (when not
+          redacted).
+        </p>
+
+        <div className="mt-5 flex flex-wrap gap-2">
+          {TABS.map((item) => {
+            const count = grouped[item.id].length;
+                const selected = tab === item.id;
+                return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setTab(item.id)}
+                className={`rounded-md border px-4 py-2 text-sm font-medium transition-colors ${
+                  selected
+                    ? "border-foreground bg-foreground text-background"
+                    : "border-border hover:bg-muted"
+                }`}
+              >
+                {item.label}
+                <span className={`ml-2 tabular-nums ${selected ? "opacity-80" : "text-muted-foreground"}`}>
+                  {count}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="mt-5 space-y-3">
+          {activeProbes.length === 0 ? (
+            <p className="text-sm text-muted-foreground">No probes in this bucket.</p>
+          ) : (
+            activeProbes.map((probe) => <ProbeDetailCard key={probe.probeId} probe={probe} />)
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

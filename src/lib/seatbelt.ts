@@ -56,6 +56,7 @@ export type AuditRecord = {
   overallVerdict?: string;
   scores?: LeaderboardScores;
   probes?: Record<string, number | null>;
+  reportJson?: Record<string, unknown>;
   seatbeltVersion?: string;
   modelRevision?: string;
   probeBudget?: number;
