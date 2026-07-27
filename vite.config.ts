@@ -7,6 +7,11 @@
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 
 export default defineConfig({
+  // Required for self-hosted deploys (Vercel, etc.). Outside Lovable's sandbox, nitro is
+  // skipped by default and the build has no server entry — Vercel then returns 404 NOT_FOUND.
+  nitro: {
+    preset: "vercel",
+  },
   tanstackStart: {
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
     // nitro/vite builds from this

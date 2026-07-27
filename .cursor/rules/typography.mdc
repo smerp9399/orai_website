@@ -1,0 +1,12 @@
+---
+description: ORAI typography hierarchy for application UI
+globs: src/**/*.tsx
+alwaysApply: false
+---
+
+# Typography
+
+- Use the 8-bit fonts only for a page's main heading and its short section label/subheading.
+- Use `font-sans` for the main heading and `font-mono` or `font-display` for the short label.
+- Use `font-pretendard` for all supporting copy, buttons, third-party sign-in labels, forms, alerts, tables, and metadata.
+- Put `font-pretendard` on the page container, then override only the heading and short label.

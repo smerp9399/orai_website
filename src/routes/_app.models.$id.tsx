@@ -17,7 +17,7 @@ export const Route = createFileRoute("/_app/models/$id")({
   notFoundComponent: () => (
     <div className="mx-auto max-w-2xl px-6 py-24 text-center">
       <h1 className="text-2xl font-bold">Model not found</h1>
-      <Link to="/models" className="mt-4 inline-block text-sm text-muted-foreground hover:text-foreground">← Back to catalog</Link>
+      <Link to="/leaderboard" className="mt-4 inline-block text-sm text-muted-foreground hover:text-foreground">← Back to leaderboard</Link>
     </div>
   ),
   errorComponent: () => <div className="p-12 text-center">Something went wrong.</div>,
@@ -29,8 +29,8 @@ function ModelDetail() {
 
   return (
     <div className="mx-auto max-w-6xl px-6 py-10">
-      <Link to="/models" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
-        <ArrowLeft className="h-4 w-4" /> All models
+      <Link to="/leaderboard" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
+        <ArrowLeft className="h-4 w-4" /> Leaderboard
       </Link>
 
       {/* Header */}
