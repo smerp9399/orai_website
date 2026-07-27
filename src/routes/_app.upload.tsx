@@ -31,7 +31,8 @@ export const Route = createFileRoute("/_app/upload")({
 function UploadPage() {
   const navigate = useNavigate();
   const { freeTier } = Route.useLoaderData();
-  const atLimit = freeTier.remaining <= 0;
+  const isEnterprise = freeTier.plan === "enterprise";
+  const atLimit = !isEnterprise && freeTier.remaining <= 0;
   const [source, setSource] = useState<"hf" | "s3" | "file">("hf");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -107,21 +108,24 @@ function UploadPage() {
       </p>
 
       <p className="mt-4 text-sm text-muted-foreground">
-        Free tier: {freeTier.used} of {freeTier.limit} model audits used in the last{" "}
-        {freeTier.windowDays} calendar days
-        {atLimit ? (
-          <>
-            {" "}
-            — limit reached.{" "}
-            <a href={CONTACT_MAILTO} className="underline">
-              Contact us
-            </a>{" "}
-            for Enterprise.
-          </>
+        {isEnterprise ? (
+          <>Enterprise plan: audit limit waived for this account ({freeTier.used} submitted in the last {freeTier.windowDays} days).</>
         ) : (
           <>
-            {" "}
-            ({freeTier.remaining} remaining).
+            Free tier: {freeTier.used} of {freeTier.limit} model audits used in the last{" "}
+            {freeTier.windowDays} calendar days
+            {atLimit ? (
+              <>
+                {" "}
+                — limit reached.{" "}
+                <a href={CONTACT_MAILTO} className="underline">
+                  Contact us
+                </a>{" "}
+                for Enterprise.
+              </>
+            ) : (
+              <> ({freeTier.remaining} remaining).</>
+            )}
           </>
         )}
       </p>

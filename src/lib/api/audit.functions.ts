@@ -40,7 +40,7 @@ async function fetchHuggingFaceMeta(repoId: string) {
 export const getFreeTierUsage = createServerFn({ method: "GET" }).handler(async () => {
   const user = await requireUser();
   const supabase = requireSupabaseServerClient();
-  return getFreeTierUsageForUser(supabase, user.id);
+  return getFreeTierUsageForUser(supabase, user.id, { email: user.email });
 });
 
 export const submitAudit = createServerFn({ method: "POST" })
@@ -49,7 +49,7 @@ export const submitAudit = createServerFn({ method: "POST" })
     const user = await requireUser();
     const supabase = requireSupabaseServerClient();
 
-    await assertFreeTierAllowsAudit(supabase, user.id);
+    await assertFreeTierAllowsAudit(supabase, user.id, { email: user.email });
 
     let hfRepo: string | undefined;
     let hfMeta: AuditRecord["hfMeta"] = undefined;
