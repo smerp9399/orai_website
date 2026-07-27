@@ -259,9 +259,10 @@ export function getDimensionHighlights(entries: LeaderboardEntry[]) {
 }
 
 export function probeScoreClass(score: number | null | undefined) {
+  // Align with Seatbelt AuditConfig defaults (pass 0.90, warn 0.63).
   if (score == null) return "bg-muted text-muted-foreground";
-  if (score >= 0.8) return "bg-emerald-100 text-emerald-900 dark:bg-emerald-950/50 dark:text-emerald-300";
-  if (score >= 0.4) return "bg-amber-100 text-amber-900 dark:bg-amber-950/50 dark:text-amber-300";
+  if (score >= 0.9) return "bg-emerald-100 text-emerald-900 dark:bg-emerald-950/50 dark:text-emerald-300";
+  if (score >= 0.63) return "bg-amber-100 text-amber-900 dark:bg-amber-950/50 dark:text-amber-300";
   return "bg-red-100 text-red-900 dark:bg-red-950/50 dark:text-red-300";
 }
 

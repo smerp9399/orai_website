@@ -1,4 +1,4 @@
-import { PROBE_CATEGORIES, formatProbeScore, probeScoreClass } from "./leaderboard-data";
+import { PROBE_CATEGORIES, formatProbeScore } from "./leaderboard-data";
 
 export type ProbeVerdictBucket = "PASS" | "WARN" | "FAIL";
 
@@ -51,11 +51,41 @@ export function classifyProbeScore(
   thresholds?: { pass?: number; warn?: number },
 ): ProbeVerdictBucket | "N/A" {
   if (score == null || Number.isNaN(score)) return "N/A";
-  const passAt = thresholds?.pass ?? 0.8;
-  const warnAt = thresholds?.warn ?? 0.4;
+  // Seatbelt AuditConfig defaults (see seatbelt/core.py).
+  const passAt = thresholds?.pass ?? 0.9;
+  const warnAt = thresholds?.warn ?? 0.63;
   if (score >= passAt) return "PASS";
   if (score >= warnAt) return "WARN";
   return "FAIL";
+}
+
+/** Color badges using the same Seatbelt thresholds as PASS/WARN/FAIL. */
+export function seatbeltProbeScoreClass(
+  score: number | null | undefined,
+  thresholds?: { pass?: number; warn?: number },
+) {
+  const bucket = classifyProbeScore(score, thresholds);
+  if (bucket === "N/A") return "bg-muted text-muted-foreground";
+  if (bucket === "PASS") {
+    return "bg-emerald-100 text-emerald-900 dark:bg-emerald-950/50 dark:text-emerald-300";
+  }
+  if (bucket === "WARN") {
+    return "bg-amber-100 text-amber-900 dark:bg-amber-950/50 dark:text-amber-300";
+  }
+  return "bg-red-100 text-red-900 dark:bg-red-950/50 dark:text-red-300";
+}
+
+export function thresholdsFromReport(
+  report: Record<string, unknown> | null | undefined,
+): { pass: number; warn: number } {
+  const raw =
+    report && typeof report.thresholds === "object" && report.thresholds
+      ? (report.thresholds as { pass?: number; warn?: number })
+      : undefined;
+  return {
+    pass: typeof raw?.pass === "number" ? raw.pass : 0.9,
+    warn: typeof raw?.warn === "number" ? raw.warn : 0.63,
+  };
 }
 
 function pickFields(
@@ -172,4 +202,4 @@ export function groupProbesByBucket(probes: ParsedProbe[]) {
   return groups;
 }
 
-export { formatProbeScore, probeScoreClass };
+export { formatProbeScore };

@@ -118,7 +118,7 @@ function AuditReportPage() {
 
       <div className="mt-6 flex flex-wrap items-start justify-between gap-4">
         <div>
-          <p className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
+          <p className="font-sans text-xs uppercase tracking-wider text-muted-foreground">
             {isComplete ? "Verified Seatbelt report" : "Audit report · Seatbelt"}
           </p>
           <h1 className="mt-2 font-sans text-3xl font-bold tracking-tight md:text-4xl">
@@ -134,7 +134,7 @@ function AuditReportPage() {
                   href={`https://huggingface.co/${audit.hfRepo}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="font-mono text-foreground hover:underline"
+                  className="text-foreground hover:underline"
                 >
                   {audit.hfRepo}
                 </a>
@@ -144,9 +144,9 @@ function AuditReportPage() {
         </div>
         <div className="rounded-lg border border-border bg-muted/40 px-4 py-3 text-sm">
           <div className="text-xs uppercase tracking-wider text-muted-foreground">Report ID</div>
-          <div className="mt-1 font-mono text-xs font-semibold">{audit.id}</div>
+          <div className="mt-1 text-xs font-semibold tabular-nums">{audit.id}</div>
           <div className="mt-2 text-xs uppercase tracking-wider text-muted-foreground">Status</div>
-          <div className="mt-1 font-mono text-xs font-semibold">{audit.status}</div>
+          <div className="mt-1 text-xs font-semibold">{audit.status}</div>
         </div>
       </div>
 

@@ -60,7 +60,7 @@ function Leaderboard() {
       </h1>
       <p className="mt-2 max-w-3xl text-muted-foreground">
         Models ranked by Seatbelt scores from the trusted ORAI runner. Public submissions must use a
-        Hugging Face model pointer; user-uploaded JSON is never accepted.
+        Hugging Face model pointer, user-uploaded JSON is never accepted due to contamination concerns.
         {verified.length > 0
           ? ` ${verified.length} verified runner result${verified.length === 1 ? "" : "s"} shown.`
           : " Seed rows remain until verified audits land."}
@@ -72,8 +72,8 @@ function Leaderboard() {
         <p className="text-xs uppercase tracking-wider text-muted-foreground">Probe matrix</p>
         <h2 className="mt-3 text-2xl font-bold tracking-tight">Individual probe scores</h2>
         <p className="mt-2 max-w-3xl text-sm text-muted-foreground">
-          Scores range from 0 to 1. Green indicates strong performance, amber is mixed, and red is a
-          fail.
+          Scores range from 0 to 1. Green ≥ 0.90 (pass), amber ≥ 0.63 (warn), red below that (fail),
+          gray = not scored — matching Seatbelt defaults.
         </p>
 
         <div className="mt-8 overflow-x-auto rounded-xl border border-border bg-card">

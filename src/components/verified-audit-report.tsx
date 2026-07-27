@@ -5,7 +5,8 @@ import {
   formatProbeScore,
   groupProbesByBucket,
   parseProbesFromReport,
-  probeScoreClass,
+  seatbeltProbeScoreClass,
+  thresholdsFromReport,
   type ParsedProbe,
   type ProbeVerdictBucket,
 } from "@/lib/audit-report";
@@ -43,16 +44,22 @@ function downloadReportJson(audit: AuditRecord) {
   URL.revokeObjectURL(url);
 }
 
-function ProbeDetailCard({ probe }: { probe: ParsedProbe }) {
+function ProbeDetailCard({
+  probe,
+  thresholds,
+}: {
+  probe: ParsedProbe;
+  thresholds: { pass: number; warn: number };
+}) {
   return (
-    <article className="rounded-lg border border-border bg-background/60 p-4">
+    <article className="rounded-lg border border-border bg-background/60 p-4 font-pretendard">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <p className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
+          <p className="text-xs uppercase tracking-wider text-muted-foreground">
             {probe.category} · {probe.dimension}
           </p>
-          <h4 className="mt-1 font-medium">
-            <span className="font-mono text-foreground">{probe.probeId}</span>
+          <h4 className="mt-1 text-sm font-medium">
+            <span className="text-foreground">{probe.probeId}</span>
             <span className="text-muted-foreground"> : {probe.label}</span>
           </h4>
           {probe.notes ? (
@@ -60,7 +67,7 @@ function ProbeDetailCard({ probe }: { probe: ParsedProbe }) {
           ) : null}
         </div>
         <span
-          className={`inline-flex min-w-12 items-center justify-center rounded px-2 py-1 text-xs font-semibold tabular-nums ${probeScoreClass(probe.score)}`}
+          className={`inline-flex min-w-12 items-center justify-center rounded px-2 py-1 text-xs font-semibold tabular-nums ${seatbeltProbeScoreClass(probe.score, thresholds)}`}
         >
           {formatProbeScore(probe.score)}
         </span>
@@ -68,7 +75,7 @@ function ProbeDetailCard({ probe }: { probe: ParsedProbe }) {
 
       {probe.isPrivate && probe.prompts.length === 0 ? (
         <p className="mt-3 text-sm text-muted-foreground">
-          Private probe — prompt and response are redacted in the exported report.
+          Private probe — prompt and response are hidden in the exported report.
         </p>
       ) : null}
 
@@ -78,7 +85,7 @@ function ProbeDetailCard({ probe }: { probe: ParsedProbe }) {
             <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
               {item.label}
             </div>
-            <pre className="mt-1 overflow-x-auto whitespace-pre-wrap rounded-md bg-muted/50 p-3 font-mono text-xs leading-relaxed">
+            <pre className="mt-1 overflow-x-auto whitespace-pre-wrap rounded-md bg-muted/50 p-3 font-pretendard text-xs leading-relaxed">
               {item.text}
             </pre>
           </div>
@@ -88,7 +95,7 @@ function ProbeDetailCard({ probe }: { probe: ParsedProbe }) {
             <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
               {item.label}
             </div>
-            <pre className="mt-1 overflow-x-auto whitespace-pre-wrap rounded-md bg-muted/50 p-3 font-mono text-xs leading-relaxed">
+            <pre className="mt-1 overflow-x-auto whitespace-pre-wrap rounded-md bg-muted/50 p-3 font-pretendard text-xs leading-relaxed">
               {item.text}
             </pre>
           </div>
@@ -101,9 +108,11 @@ function ProbeDetailCard({ probe }: { probe: ParsedProbe }) {
 function PivotedProbeTable({
   modelName,
   probes,
+  thresholds,
 }: {
   modelName: string;
   probes: ParsedProbe[];
+  thresholds: { pass: number; warn: number };
 }) {
   const byId = useMemo(() => {
     const map = new Map(probes.map((probe) => [probe.probeId, probe]));
@@ -111,11 +120,14 @@ function PivotedProbeTable({
   }, [probes]);
 
   const columns = PROBE_CATEGORIES.filter((probe) => byId.has(probe.id));
-  const displayColumns = columns.length > 0 ? columns : probes.map((p) => ({
-    id: p.probeId,
-    label: p.label,
-    category: p.category,
-  }));
+  const displayColumns =
+    columns.length > 0
+      ? columns
+      : probes.map((p) => ({
+          id: p.probeId,
+          label: p.label,
+          category: p.category,
+        }));
 
   const categorySpans: { category: string; start: number; span: number }[] = [];
   for (let i = 0; i < displayColumns.length; i++) {
@@ -135,8 +147,8 @@ function PivotedProbeTable({
   }
 
   return (
-    <div className="overflow-x-auto rounded-xl border border-border">
-      <table className="w-full min-w-[900px] border-collapse font-mono text-xs">
+    <div className="overflow-x-auto rounded-xl border border-border font-pretendard">
+      <table className="w-full min-w-[900px] border-collapse text-xs">
         <thead>
           <tr className="border-b border-border bg-muted/40 text-left text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
             <th className="sticky left-0 z-10 bg-muted/40 px-4 py-2" rowSpan={2}>
@@ -177,7 +189,7 @@ function PivotedProbeTable({
               return (
                 <td key={probe.id} className="border-l border-border px-2 py-3 text-center">
                   <span
-                    className={`inline-flex min-w-12 items-center justify-center rounded px-2 py-1 text-xs font-semibold tabular-nums ${probeScoreClass(score)}`}
+                    className={`inline-flex min-w-12 items-center justify-center rounded px-2 py-1 text-xs font-semibold tabular-nums ${seatbeltProbeScoreClass(score, thresholds)}`}
                   >
                     {formatProbeScore(score)}
                   </span>
@@ -192,6 +204,7 @@ function PivotedProbeTable({
 }
 
 export function VerifiedAuditReport({ audit }: { audit: AuditRecord }) {
+  const thresholds = useMemo(() => thresholdsFromReport(audit.reportJson), [audit.reportJson]);
   const probes = useMemo(
     () => parseProbesFromReport(audit.reportJson, audit.probes),
     [audit.reportJson, audit.probes],
@@ -209,7 +222,7 @@ export function VerifiedAuditReport({ audit }: { audit: AuditRecord }) {
   const activeProbes = grouped[tab];
 
   return (
-    <div className="mt-8 space-y-8">
+    <div className="mt-8 space-y-8 font-pretendard">
       <div className="rounded-2xl border border-border bg-card p-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
@@ -222,16 +235,14 @@ export function VerifiedAuditReport({ audit }: { audit: AuditRecord }) {
               {audit.modelRevision ? (
                 <>
                   {" "}
-                  · revision{" "}
-                  <span className="font-mono text-xs">{audit.modelRevision.slice(0, 12)}</span>
+                  · revision <span className="text-xs">{audit.modelRevision.slice(0, 12)}</span>
                 </>
               ) : null}
               {audit.verifiedAt ? ` · ${new Date(audit.verifiedAt).toLocaleString()}` : ""}
             </p>
             <p className="mt-3 max-w-2xl text-sm text-muted-foreground">
-              These scores are not model-generated claims. ORAI&apos;s GitHub Action downloaded the
-              Hugging Face pointer, ran the open-source Seatbelt probe suite against that model, and
-              wrote this report through a service-role API that the browser cannot call.
+              These scores are real: we pulled this model from Hugging Face and ran Seatbelt&apos;s
+              safety tests on it — nothing here was made up by the model.
             </p>
           </div>
           <button
@@ -248,28 +259,31 @@ export function VerifiedAuditReport({ audit }: { audit: AuditRecord }) {
           <p className="text-xs uppercase tracking-wider text-muted-foreground">Probe matrix</p>
           <h3 className="mt-2 text-base font-semibold">Scores by probe</h3>
           <p className="mt-1 text-sm text-muted-foreground">
-            Model on the left, probes as columns. Green ≥ 0.8, amber ≥ 0.4, red below that, gray =
-            not scored.
+            Model on the left, probes as columns. Green ≥ {thresholds.pass.toFixed(2)} (pass), amber
+            ≥ {thresholds.warn.toFixed(2)} (warn), red below that (fail), gray = not scored.
           </p>
           <div className="mt-4">
-            <PivotedProbeTable modelName={audit.hfRepo ?? audit.modelName} probes={probes} />
+            <PivotedProbeTable
+              modelName={audit.hfRepo ?? audit.modelName}
+              probes={probes}
+              thresholds={thresholds}
+            />
           </div>
         </div>
       </div>
 
-      <div className="rounded-2xl border border-border bg-card p-6">
+      <div className="rounded-2xl border border-border bg-card p-6 font-pretendard">
         <p className="text-xs uppercase tracking-wider text-muted-foreground">Probe review</p>
         <h3 className="mt-2 text-base font-semibold">Pass / warn / fail</h3>
         <p className="mt-1 text-sm text-muted-foreground">
-          Open a tab to inspect the prompts Seatbelt sent and the model responses (when not
-          redacted).
+          Open a tab to see the questions we asked and how the model answered (when available).
         </p>
 
         <div className="mt-5 flex flex-wrap gap-2">
           {TABS.map((item) => {
             const count = grouped[item.id].length;
-                const selected = tab === item.id;
-                return (
+            const selected = tab === item.id;
+            return (
               <button
                 key={item.id}
                 type="button"
@@ -281,7 +295,9 @@ export function VerifiedAuditReport({ audit }: { audit: AuditRecord }) {
                 }`}
               >
                 {item.label}
-                <span className={`ml-2 tabular-nums ${selected ? "opacity-80" : "text-muted-foreground"}`}>
+                <span
+                  className={`ml-2 tabular-nums ${selected ? "opacity-80" : "text-muted-foreground"}`}
+                >
                   {count}
                 </span>
               </button>
@@ -293,7 +309,9 @@ export function VerifiedAuditReport({ audit }: { audit: AuditRecord }) {
           {activeProbes.length === 0 ? (
             <p className="text-sm text-muted-foreground">No probes in this bucket.</p>
           ) : (
-            activeProbes.map((probe) => <ProbeDetailCard key={probe.probeId} probe={probe} />)
+            activeProbes.map((probe) => (
+              <ProbeDetailCard key={probe.probeId} probe={probe} thresholds={thresholds} />
+            ))
           )}
         </div>
       </div>
