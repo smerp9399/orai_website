@@ -114,6 +114,18 @@ export const Route = createRootRouteWithContext<{
         href: appCss,
       },
     ],
+    scripts: [
+      {
+        async: true,
+        src: "https://www.googletagmanager.com/gtag/js?id=G-Y43HBML12K",
+      },
+      {
+        children: `window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-Y43HBML12K');`,
+      },
+    ],
   }),
   shellComponent: RootShell,
   component: RootComponent,
@@ -121,23 +133,11 @@ export const Route = createRootRouteWithContext<{
   errorComponent: ErrorComponent,
 });
 
-const GA_MEASUREMENT_ID = "G-Y43HBML12K";
-
 function RootShell({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
       <head>
         <HeadContent />
-        {/* Google tag (gtag.js) */}
-        <script async src={`https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`} />
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `window.dataLayer = window.dataLayer || [];
-function gtag(){dataLayer.push(arguments);}
-gtag('js', new Date());
-gtag('config', '${GA_MEASUREMENT_ID}');`,
-          }}
-        />
       </head>
       <body className="font-sans antialiased">
         {children}
