@@ -193,16 +193,28 @@ function Home() {
           <p className="font-mono text-xs uppercase tracking-wider text-muted-foreground">04 · Contact us</p>
 
           <h2 className="mt-3 max-w-2xl text-3xl font-bold tracking-tight md:text-4xl">
-            Get a scorecard your team can show.
+            Ship AI your team and your users can stand behind.
           </h2>
 
           <div className="mt-10 grid max-w-4xl gap-6 md:grid-cols-2">
             <div className="flex h-full flex-col rounded-xl border border-border bg-white p-6 md:p-8">
               <h3 className="font-display text-sm uppercase tracking-wide">Free</h3>
               <p className="mt-4 font-pretendard text-sm leading-relaxed text-muted-foreground">
-                Start an AI safety evaluation. No credit card required for models below 8B param, up
-                to 3 model audits every 30 calendar days.
+                Kick off your AI safety model evaluation. No credit card required for models below 8B
+                param. Built for developers who want to test responsible AI benchmarks on their LLMs
+                and SLMs.
               </p>
+              <ul className="mt-5 space-y-2 font-pretendard text-sm text-muted-foreground">
+                {[
+                  "Up to 3 model audits every 30 calendar days",
+                  "Free for developers, PMs, and tech enthusiasts who want to test Responsible AI on their models",
+                ].map((t) => (
+                  <li key={t} className="flex items-start gap-2">
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[var(--neon-blue)]" />
+                    <span>{t}</span>
+                  </li>
+                ))}
+              </ul>
               <div className="mt-auto pt-8">
                 <Link
                   to="/upload"
@@ -220,13 +232,18 @@ function Home() {
                 <span className="ml-1 text-base font-normal text-muted-foreground">/ report</span>
               </p>
               <p className="mt-4 font-pretendard text-sm leading-relaxed text-muted-foreground">
-                Reduce regulatory risks with responsible AI reports.
+                Reduce regulatory risks with responsible AI reports. More security and support
+                options.
               </p>
               <ul className="mt-5 space-y-2 font-pretendard text-sm text-muted-foreground">
-                {["Reproducible reports", "Signed scorecards", "More security and support options"].map((t) => (
-                  <li key={t} className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 shrink-0 text-[var(--neon-blue)]" />
-                    {t}
+                {[
+                  "Reproducible reports",
+                  "Signed scorecards by AI Engineers",
+                  "Compliant with NY Local Law 144, EU AI Act, and many more",
+                ].map((t) => (
+                  <li key={t} className="flex items-start gap-2">
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[var(--neon-blue)]" />
+                    <span>{t}</span>
                   </li>
                 ))}
               </ul>
