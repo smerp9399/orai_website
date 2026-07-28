@@ -53,20 +53,31 @@ export function DocsSidebar() {
             </a>
           </div>
 
-          {DOCS_NAV.map((item) => {
+          {DOCS_NAV.map((item, index) => {
             const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
+            const prevSection = index > 0 ? DOCS_NAV[index - 1].section : undefined;
+            const showSection =
+              item.section && item.section !== "Methodology" && item.section !== prevSection;
             return (
-              <Link
-                key={item.href}
-                to={item.href}
-                className={`block rounded-md px-2 py-2 font-sans text-sm transition-colors ${
-                  active
-                    ? "bg-foreground/5 font-medium text-foreground"
-                    : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"
-                }`}
-              >
-                {item.title}
-              </Link>
+              <div key={item.href}>
+                {showSection ? (
+                  <p className="mb-1 mt-4 px-2 font-display text-[9px] uppercase tracking-[0.12em] text-muted-foreground">
+                    {item.section}
+                  </p>
+                ) : null}
+                <Link
+                  to={item.href}
+                  className={`block rounded-md px-2 py-2 font-sans text-sm transition-colors ${
+                    item.section === "Tutorials" ? "pl-4" : ""
+                  } ${
+                    active
+                      ? "bg-foreground/5 font-medium text-foreground"
+                      : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"
+                  }`}
+                >
+                  {item.title}
+                </Link>
+              </div>
             );
           })}
         </nav>

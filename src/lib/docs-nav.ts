@@ -7,8 +7,8 @@ export type DocsNavItem = {
 export const DOCS_NAV: DocsNavItem[] = [
   { title: "Motivation", href: "/docs/motivation" },
   { title: "Getting Started", href: "/docs/getting-started" },
-  { title: "Model sizes", href: "/docs/model-sizes" },
   { title: "Tutorials", href: "/docs/tutorials", section: "Tutorials" },
+  { title: "Model sizes", href: "/docs/model-sizes", section: "Tutorials" },
 ];
 
 export function docsSectionForPath(pathname: string) {
