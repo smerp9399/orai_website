@@ -51,7 +51,7 @@ function MotivationPage() {
       </DocP>
       <DocP>
         When teams ship LLMs and SLMs into hiring, support, finance, or healthcare, self-reported
-        safety claims are not enough. Defining and managing probes at scale is hard. We built
+        safety claims are not enough. Defining and managing probes for many models is hard. We built
         Seatbelt so audits are easy to repeat, and ORAI so signed scorecards can be published on top
         of it.
       </DocP>

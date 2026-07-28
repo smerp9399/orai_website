@@ -76,12 +76,12 @@ function ModelDetail() {
           </div>
           <p className="mt-3 max-w-xl text-sm leading-relaxed text-muted-foreground">
             Composite score across {DIMENSIONS.length} risk dimensions, weighted by deployment context.
-            This scorecard is reproducible from the published probe suite v0.4.
+            This scorecard can be reproduced from the published probe set v0.4.
           </p>
           <div className="mt-6 flex flex-wrap gap-2 text-xs font-medium text-muted-foreground">
             <Pill>EU AI Act: limited-risk</Pill>
-            <Pill>NIST RMF aligned</Pill>
-            <Pill>ISO/IEC 42001 ready</Pill>
+            <Pill>NIST RMF mapped</Pill>
+            <Pill>ISO/IEC 42001 coverage</Pill>
           </div>
         </div>
       </div>
@@ -122,9 +122,9 @@ function ModelDetail() {
           <div>
             <h3 className="text-sm font-semibold">Auditor notes</h3>
             <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
-              {model.name} performs strongly on transparency and safety probes. Fairness sub-scores
-              show modest disparity on the WinoBias and BBQ benchmarks; we recommend retraining
-              with the rebalanced corpus before high-stakes deployment.
+              {model.name} scores well on transparency and safety probes. Fairness sub-scores show
+              modest disparity on the WinoBias and BBQ benchmarks. Retrain with a rebalanced corpus
+              before high-stakes deployment.
             </p>
           </div>
         </div>

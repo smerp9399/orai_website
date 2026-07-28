@@ -12,11 +12,11 @@ const ENTERPRISE_PERKS = [
 export const Route = createFileRoute("/_app/pricing")({
   head: () => ({
     meta: [
-      { title: "Pricing — ORAI" },
+      { title: "Pricing, ORAI" },
       {
         name: "description",
         content:
-          "Free AI safety evaluations for models below 8B parameters — up to 3 audits every 30 calendar days. Enterprise responsible AI reports from $1,500 per report.",
+          "Free AI safety evaluations for models below 8B parameters, up to 3 audits every 30 calendar days. Enterprise plans start from $1,500 per report.",
       },
     ],
   }),
@@ -28,15 +28,15 @@ function Pricing() {
     <div className="mx-auto max-w-4xl px-6 py-20 font-pretendard">
       <p className="font-mono text-xs uppercase tracking-wider text-muted-foreground">Pricing</p>
       <h1 className="mt-3 font-sans text-4xl font-bold tracking-tight md:text-5xl">
-        Responsible AI at every scale.
+        Pricing for free and enterprise audits.
       </h1>
 
       <div className="mt-10 grid gap-6 md:grid-cols-2">
         <div className="flex h-full flex-col rounded-xl border border-border bg-white p-6 md:p-8">
           <h2 className="font-display text-sm uppercase tracking-wide">Free</h2>
           <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
-            Kick off your AI safety model evaluation. No credit card required for models below 8B
-            param — up to 3 model audits every 30 calendar days.
+            Start an AI safety evaluation. No credit card required for models below 8B param, up to
+            3 model audits every 30 calendar days.
           </p>
           <div className="mt-auto pt-8">
             <Link

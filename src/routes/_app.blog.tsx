@@ -3,7 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 export const Route = createFileRoute("/_app/blog")({
   head: () => ({
     meta: [
-      { title: "Blog — ORAI" },
+      { title: "Blog, ORAI" },
       { name: "description", content: "Updates on responsible AI audits, methodology, and probe research." },
     ],
   }),
@@ -18,7 +18,7 @@ function Blog() {
         Notes from the audit lab.
       </h1>
       <p className="mt-6 font-pretendard text-lg leading-relaxed text-muted-foreground">
-        Research updates, methodology changes, and field notes on sociotechnical safety — coming soon.
+        Research updates, methodology changes, and field notes on sociotechnical safety, coming soon.
       </p>
     </div>
   );

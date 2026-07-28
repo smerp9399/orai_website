@@ -80,7 +80,7 @@ function ProbeReviewCard({
 
       {probe.isPrivate && probe.prompts.length === 0 ? (
         <p className="mt-3 text-sm text-muted-foreground">
-          Private probe — prompt and response are hidden in the exported report.
+          Private probe, prompt and response are hidden in the exported report.
         </p>
       ) : null}
 
@@ -242,7 +242,7 @@ export function VerifiedAuditReport({ audit }: { audit: AuditRecord }) {
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <h2 className="text-lg font-semibold">
-              {audit.overallVerdict ?? "Complete"} · {audit.overallScore ?? "—"}%
+              {audit.overallVerdict ?? "Complete"} · {audit.overallScore ?? "n/a"}%
             </h2>
             <p className="mt-1 text-sm text-muted-foreground">
               Verified by {audit.verifiedBy ?? "orai-runner"}
@@ -257,7 +257,7 @@ export function VerifiedAuditReport({ audit }: { audit: AuditRecord }) {
             </p>
             <p className="mt-3 max-w-2xl text-sm text-muted-foreground">
               These scores are real: we pulled this model from Hugging Face and ran Seatbelt&apos;s
-              safety tests on it — nothing here was made up by the model.
+              safety tests on it, nothing here was made up by the model.
             </p>
           </div>
           <button
@@ -276,6 +276,10 @@ export function VerifiedAuditReport({ audit }: { audit: AuditRecord }) {
           <p className="mt-1 text-sm text-muted-foreground">
             Model on the left, probes as columns. Green ≥ {thresholds.pass.toFixed(2)} (pass), amber
             ≥ {thresholds.warn.toFixed(2)} (warn), red below that (fail), gray = not scored.
+          </p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            N/A means that probe was not run for this model. Each evaluation randomly samples 15
+            probes per dimension, so not every probe is administered in a given run.
           </p>
           <div className="mt-4">
             <PivotedProbeTable

@@ -45,7 +45,7 @@ export function SignInForm({ next }: { next?: string }) {
       });
       if (otpError) throw otpError;
       setMessage(
-        "Check your email for a magic link. Open the newest link once — old or reused links expire.",
+        "Check your email for a magic link. Open the newest link once, old or reused links expire.",
       );
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not send magic link.");

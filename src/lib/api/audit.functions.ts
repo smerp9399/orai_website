@@ -118,7 +118,7 @@ export const submitAudit = createServerFn({ method: "POST" })
       const dispatch = await dispatchSeatbeltRunner(inserted.id as string);
       if (!dispatch.dispatched) {
         const message = dispatch.status
-          ? `GitHub Actions dispatch failed (HTTP ${dispatch.status}). Check GITHUB_DISPATCH_REPO and GITHUB_DISPATCH_TOKEN on Vercel — after a repo transfer the owner must match.`
+          ? `GitHub Actions dispatch failed (HTTP ${dispatch.status}). Check GITHUB_DISPATCH_REPO and GITHUB_DISPATCH_TOKEN on Vercel, after a repo transfer the owner must match.`
           : "GitHub Actions dispatch skipped. Set GITHUB_DISPATCH_TOKEN and GITHUB_DISPATCH_REPO on Vercel.";
         const service = getSupabaseServiceClient();
         if (service) {

@@ -83,9 +83,9 @@ export function formatProbeScore(score: number | null | undefined) {
 }
 
 export function formatLeaderboardDate(iso: string | undefined) {
-  if (!iso) return "—";
+  if (!iso) return "n/a";
   const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return "—";
+  if (Number.isNaN(d.getTime())) return "n/a";
   const y = d.getUTCFullYear();
   const m = String(d.getUTCMonth() + 1).padStart(2, "0");
   const day = String(d.getUTCDate()).padStart(2, "0");
@@ -113,7 +113,7 @@ export function auditToLeaderboardEntry(audit: {
   const paramsTag =
     audit.hfMeta?.tags?.find((tag) => /\d+(\.\d+)?[bB]/.test(tag)) ??
     audit.hfMeta?.tags?.[0] ??
-    "—";
+    "n/a";
   return {
     id: audit.id,
     reportId: audit.reportCode ?? audit.id,

@@ -17,7 +17,7 @@ export const Route = createFileRoute("/_app/sign-in")({
   },
   head: () => ({
     meta: [
-      { title: "Sign in — ORAI" },
+      { title: "Sign in, ORAI" },
       { name: "description", content: "Sign in to submit models and track your ORAI audits." },
     ],
   }),

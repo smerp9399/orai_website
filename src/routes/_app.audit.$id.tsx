@@ -42,8 +42,8 @@ export const Route = createFileRoute("/_app/audit/$id")({
     meta: [
       {
         title: loaderData?.audit
-          ? `Audit ${loaderData.audit.modelName} — ORAI`
-          : "Audit report — ORAI",
+          ? `Audit ${loaderData.audit.modelName}, ORAI`
+          : "Audit report, ORAI",
       },
     ],
   }),

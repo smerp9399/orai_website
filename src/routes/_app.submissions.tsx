@@ -15,7 +15,7 @@ export const Route = createFileRoute("/_app/submissions")({
   },
   head: () => ({
     meta: [
-      { title: "My submissions — ORAI" },
+      { title: "My submissions, ORAI" },
       { name: "description", content: "Your ORAI audit submission history." },
     ],
   }),

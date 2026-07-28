@@ -29,13 +29,13 @@ export const Route = createFileRoute("/_app/")({
   },
   head: () => ({
     meta: [
-      { title: "ORAI — Responsible AI audits for every model" },
+      { title: "ORAI, Responsible AI audits for every model" },
       {
         name: "description",
         content:
-          "Independent, reproducible responsible AI audits across deception, fairness, sociotechnical risk, regulatory, transparency, and privacy.",
+          "Independent, reproducible AI audits across deception, fairness, sociotechnical risk, regulatory, transparency, and privacy.",
       },
-      { property: "og:title", content: "ORAI — Responsible AI audits" },
+      { property: "og:title", content: "ORAI, Responsible AI audits" },
       {
         property: "og:description",
         content: "Signed scorecards your users, customers, and regulators can verify.",
@@ -82,11 +82,10 @@ function Home() {
               }`}
             >
               <p>
-                We are dedicated to responsible AI evaluation that puts sociotechnical safety at the
-                frontier. Measuring fairness, safety, privacy, and transparency built on open-source
-                research.
+                We measure fairness, safety, privacy, and transparency with open-source research,
+                and we treat sociotechnical harm as part of the score, not an afterthought.
               </p>
-              <p>Designed for the real world. Built for the lives it affects.</p>
+              <p>Built for how models are actually used, and for the people they affect.</p>
             </div>
 
             <div
@@ -150,17 +149,17 @@ function Home() {
                 {
                   n: "01",
                   t: "Submit",
-                  d: "Connect your Hugging Face repo, an S3 bucket, or upload directly. Model cards and evaluation datasets welcome.",
+                  d: "Connect your Hugging Face repo, an S3 bucket, or upload directly. Include model cards and evaluation datasets if you have them.",
                 },
                 {
                   n: "02",
                   t: "Audit",
-                  d: "We run 14,000+ probes across all six dimensions — adversarial tests, bias probes, leakage checks, and more. No black boxes.",
+                  d: "We run 14,000+ probes across all six dimensions, including adversarial tests, bias probes, leakage checks, and more.",
                 },
                 {
                   n: "03",
                   t: "Publish",
-                  d: "You get a signed PDF report, an embeddable trust badge, and a public scorecard anyone can verify. Not just a number — evidence.",
+                  d: "You get a signed PDF report, an embeddable trust badge, and a public scorecard anyone can verify, with the evidence behind each score.",
                 },
               ].map((s) => (
                 <div key={s.n} className="rounded-xl border border-border bg-white p-6">
@@ -180,7 +179,7 @@ function Home() {
           <div>
             <p className="font-mono text-xs uppercase tracking-wider text-muted-foreground">03 · Recently audited</p>
             <h2 className="mt-3 text-3xl font-bold tracking-tight md:text-4xl">
-              What responsible AI looks like in practice.
+              Recent verified audits.
             </h2>
           </div>
 
@@ -194,15 +193,15 @@ function Home() {
           <p className="font-mono text-xs uppercase tracking-wider text-muted-foreground">04 · Contact us</p>
 
           <h2 className="mt-3 max-w-2xl text-3xl font-bold tracking-tight md:text-4xl">
-            Ship AI your team and your users can stand behind.
+            Get a scorecard your team can show.
           </h2>
 
           <div className="mt-10 grid max-w-4xl gap-6 md:grid-cols-2">
             <div className="flex h-full flex-col rounded-xl border border-border bg-white p-6 md:p-8">
               <h3 className="font-display text-sm uppercase tracking-wide">Free</h3>
               <p className="mt-4 font-pretendard text-sm leading-relaxed text-muted-foreground">
-                Kick off your AI safety model evaluation. No credit card required for models below 8B
-                param — up to 3 model audits every 30 calendar days.
+                Start an AI safety evaluation. No credit card required for models below 8B param, up
+                to 3 model audits every 30 calendar days.
               </p>
               <div className="mt-auto pt-8">
                 <Link
@@ -217,7 +216,7 @@ function Home() {
             <div className="flex h-full flex-col rounded-xl border border-border bg-white p-6 md:p-8">
               <h3 className="font-display text-sm uppercase tracking-wide">Enterprise</h3>
               <p className="mt-2 font-pretendard text-3xl font-bold tracking-tight">
-                $1,500
+                $1,500~
                 <span className="ml-1 text-base font-normal text-muted-foreground">/ report</span>
               </p>
               <p className="mt-4 font-pretendard text-sm leading-relaxed text-muted-foreground">
@@ -271,7 +270,7 @@ function Home() {
                   </span>
                 </p>
                 <footer className="mt-4 text-right text-sm">
-                  <span className="block">— Michelle Lee, MPH, MS</span>
+                  <span className="block">Michelle Lee, MPH, MS</span>
                   <span className="mt-1 block italic">Founding Engineer</span>
                 </footer>
               </blockquote>

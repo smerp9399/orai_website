@@ -18,7 +18,7 @@ export const Route = createFileRoute("/_app/upload")({
   },
   head: () => ({
     meta: [
-      { title: "Submit a model — ORAI" },
+      { title: "Submit a model, ORAI" },
       {
         name: "description",
         content: "Submit your AI model for an independent responsible AI audit.",
@@ -86,11 +86,11 @@ function UploadPage() {
         Submit a model for audit
       </h1>
       <p className="mt-3 text-muted-foreground">
-        ORAI validates your Hugging Face repo, queues the trusted Seatbelt runner, and opens a live
-        report. Verified scores are written only by that runner.
+        ORAI validates your Hugging Face repo, queues the Seatbelt runner, and opens a live report.
+        Verified scores are written only by that runner.
       </p>
       <p className="mt-2 text-sm text-muted-foreground">
-        Powered by{" "}
+        Uses{" "}
         <a href={SEATBELT_PYPI_URL} target="_blank" rel="noopener noreferrer" className="underline">
           seatbelt on PyPI
         </a>{" "}
@@ -118,8 +118,7 @@ function UploadPage() {
             {freeTier.windowDays} calendar days (failed attempts do not count)
             {atLimit ? (
               <>
-                {" "}
-                — limit reached.{" "}
+                , limit reached.{" "}
                 <a href={CONTACT_MAILTO} className="underline">
                   Contact us
                 </a>{" "}
@@ -240,9 +239,9 @@ function UploadPage() {
             onChange={(e) => setForm((current) => ({ ...current, preset: e.target.value }))}
           >
             <option>Standard (all 6 dimensions)</option>
-            <option>EU AI Act — high-risk preset</option>
+            <option>EU AI Act, high-risk preset</option>
             <option>NIST AI RMF</option>
-            <option>Healthcare — HIPAA-aware</option>
+            <option>Healthcare, HIPAA-aware</option>
           </select>
         </Field>
 
