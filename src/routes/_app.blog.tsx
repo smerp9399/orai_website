@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-type PostType = "Release" | "Brief" | "Blog";
+type PostType = "release" | "brief" | "blog";
 
 type BlogPost = {
   date: string;
@@ -11,22 +11,22 @@ type BlogPost = {
 
 const POSTS: BlogPost[] = [
   {
-    date: "Tue Jul 28 2026",
-    type: "Release",
+    date: "Jul 28 2026",
+    type: "release",
     title: "Public leaderboard and verified Seatbelt runner",
     subtitle:
       "Frontier model scorecards from the trusted ORAI runner are live on the leaderboard.",
   },
   {
-    date: "Mon Jul 27 2026",
-    type: "Brief",
+    date: "Jul 27 2026",
+    type: "brief",
     title: "N/A probes and random sampling",
     subtitle:
       "Why some probe cells show n/a: each run samples 15 probes per dimension.",
   },
   {
-    date: "Sun Jul 26 2026",
-    type: "Blog",
+    date: "Jul 26 2026",
+    type: "blog",
     title: "How we think about Responsible AI audits",
     subtitle:
       "Audits for a specific model, benchmarks for the public ranking table.",
@@ -62,7 +62,7 @@ function Blog() {
           <li key={`${post.date}-${post.title}`} className="py-8">
             <div className="flex items-start justify-between gap-4">
               <time className="font-pretendard text-xs text-muted-foreground">{post.date}</time>
-              <span className="shrink-0 rounded-sm bg-foreground px-2 py-0.5 font-display text-[10px] font-semibold uppercase tracking-wide text-background">
+              <span className="shrink-0 rounded-sm bg-foreground px-1.5 py-px font-display text-[9px] font-semibold text-background">
                 {post.type}
               </span>
             </div>
