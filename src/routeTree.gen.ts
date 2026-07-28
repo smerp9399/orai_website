@@ -125,6 +125,7 @@ const AppAuditIdRoute = AppAuditIdRouteImport.update({
 } as any)
 
 export interface FileRoutesByFullPath {
+  '/': typeof AppIndexRoute
   '/about': typeof AppAboutRoute
   '/blog': typeof AppBlogRoute
   '/docs': typeof AppDocsRouteWithChildren
@@ -136,7 +137,6 @@ export interface FileRoutesByFullPath {
   '/submissions': typeof AppSubmissionsRoute
   '/upload': typeof AppUploadRoute
   '/auth/callback': typeof AuthCallbackRoute
-  '/': typeof AppIndexRoute
   '/audit/$id': typeof AppAuditIdRoute
   '/docs/getting-started': typeof AppDocsGettingStartedRoute
   '/docs/model-sizes': typeof AppDocsModelSizesRoute
@@ -189,6 +189,7 @@ export interface FileRoutesById {
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
+    | '/'
     | '/about'
     | '/blog'
     | '/docs'
@@ -200,7 +201,6 @@ export interface FileRouteTypes {
     | '/submissions'
     | '/upload'
     | '/auth/callback'
-    | '/'
     | '/audit/$id'
     | '/docs/getting-started'
     | '/docs/model-sizes'
@@ -260,7 +260,7 @@ declare module '@tanstack/react-router' {
     '/_app': {
       id: '/_app'
       path: ''
-      fullPath: ''
+      fullPath: '/'
       preLoaderRoute: typeof AppRouteImport
       parentRoute: typeof rootRouteImport
     }
@@ -461,3 +461,13 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}
