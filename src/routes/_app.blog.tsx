@@ -11,19 +11,19 @@ type Post = {
 
 const posts: Post[] = [
   {
-    date: "2026-07-22",
+    date: "Tue Jul 22 2026",
     type: "Release",
     title: "ORAI audit platform 1.2",
     subtitle: "Faster probe runs, clearer evidence packs, and tighter review workflows.",
   },
   {
-    date: "2026-07-10",
+    date: "Thu Jul 10 2026",
     type: "Brief",
     title: "What we look for in sociotechnical risk",
     subtitle: "A short note on how our teams frame safety findings for product and policy readers.",
   },
   {
-    date: "2026-06-28",
+    date: "Sun Jun 28 2026",
     type: "Blog",
     title: "Field notes from the first public leaderboard",
     subtitle: "How we scored models, what surprised us, and what we are measuring next.",
