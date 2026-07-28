@@ -170,11 +170,15 @@ print(report.summary())`}
       <DocH2>More</DocH2>
       <DocP>
         See{" "}
+        <Link to="/docs/model-sizes" className="underline underline-offset-2 hover:text-foreground">
+          Model sizes
+        </Link>{" "}
+        for under-8B website runs vs Colab/local for larger models, and{" "}
         <Link to="/docs/getting-started" className="underline underline-offset-2 hover:text-foreground">
           Getting Started
         </Link>{" "}
-        for <DocCode>AuditConfig</DocCode> options, and the{" "}
-        <DocLink href={SEATBELT_GITHUB_URL}>Seatbelt README</DocLink> for more model adapters
+        for <DocCode>AuditConfig</DocCode> options. The{" "}
+        <DocLink href={SEATBELT_GITHUB_URL}>Seatbelt README</DocLink> covers more model adapters
         (OpenAI, Anthropic, Ollama).
       </DocP>
     </DocPage>

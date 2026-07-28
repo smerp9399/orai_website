@@ -25,6 +25,7 @@ import { Route as AppAboutRouteImport } from './routes/_app.about'
 import { Route as AppModelsIdRouteImport } from './routes/_app.models.$id'
 import { Route as AppDocsTutorialsRouteImport } from './routes/_app.docs.tutorials'
 import { Route as AppDocsMotivationRouteImport } from './routes/_app.docs.motivation'
+import { Route as AppDocsModelSizesRouteImport } from './routes/_app.docs.model-sizes'
 import { Route as AppDocsGettingStartedRouteImport } from './routes/_app.docs.getting-started'
 import { Route as AppAuditIdRouteImport } from './routes/_app.audit.$id'
 
@@ -107,6 +108,11 @@ const AppDocsMotivationRoute = AppDocsMotivationRouteImport.update({
   path: '/motivation',
   getParentRoute: () => AppDocsRoute,
 } as any)
+const AppDocsModelSizesRoute = AppDocsModelSizesRouteImport.update({
+  id: '/model-sizes',
+  path: '/model-sizes',
+  getParentRoute: () => AppDocsRoute,
+} as any)
 const AppDocsGettingStartedRoute = AppDocsGettingStartedRouteImport.update({
   id: '/getting-started',
   path: '/getting-started',
@@ -119,7 +125,6 @@ const AppAuditIdRoute = AppAuditIdRouteImport.update({
 } as any)
 
 export interface FileRoutesByFullPath {
-  '/': typeof AppIndexRoute
   '/about': typeof AppAboutRoute
   '/blog': typeof AppBlogRoute
   '/docs': typeof AppDocsRouteWithChildren
@@ -131,8 +136,10 @@ export interface FileRoutesByFullPath {
   '/submissions': typeof AppSubmissionsRoute
   '/upload': typeof AppUploadRoute
   '/auth/callback': typeof AuthCallbackRoute
+  '/': typeof AppIndexRoute
   '/audit/$id': typeof AppAuditIdRoute
   '/docs/getting-started': typeof AppDocsGettingStartedRoute
+  '/docs/model-sizes': typeof AppDocsModelSizesRoute
   '/docs/motivation': typeof AppDocsMotivationRoute
   '/docs/tutorials': typeof AppDocsTutorialsRoute
   '/models/$id': typeof AppModelsIdRoute
@@ -152,6 +159,7 @@ export interface FileRoutesByTo {
   '/': typeof AppIndexRoute
   '/audit/$id': typeof AppAuditIdRoute
   '/docs/getting-started': typeof AppDocsGettingStartedRoute
+  '/docs/model-sizes': typeof AppDocsModelSizesRoute
   '/docs/motivation': typeof AppDocsMotivationRoute
   '/docs/tutorials': typeof AppDocsTutorialsRoute
   '/models/$id': typeof AppModelsIdRoute
@@ -173,6 +181,7 @@ export interface FileRoutesById {
   '/_app/': typeof AppIndexRoute
   '/_app/audit/$id': typeof AppAuditIdRoute
   '/_app/docs/getting-started': typeof AppDocsGettingStartedRoute
+  '/_app/docs/model-sizes': typeof AppDocsModelSizesRoute
   '/_app/docs/motivation': typeof AppDocsMotivationRoute
   '/_app/docs/tutorials': typeof AppDocsTutorialsRoute
   '/_app/models/$id': typeof AppModelsIdRoute
@@ -180,7 +189,6 @@ export interface FileRoutesById {
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    | '/'
     | '/about'
     | '/blog'
     | '/docs'
@@ -192,8 +200,10 @@ export interface FileRouteTypes {
     | '/submissions'
     | '/upload'
     | '/auth/callback'
+    | '/'
     | '/audit/$id'
     | '/docs/getting-started'
+    | '/docs/model-sizes'
     | '/docs/motivation'
     | '/docs/tutorials'
     | '/models/$id'
@@ -213,6 +223,7 @@ export interface FileRouteTypes {
     | '/'
     | '/audit/$id'
     | '/docs/getting-started'
+    | '/docs/model-sizes'
     | '/docs/motivation'
     | '/docs/tutorials'
     | '/models/$id'
@@ -233,6 +244,7 @@ export interface FileRouteTypes {
     | '/_app/'
     | '/_app/audit/$id'
     | '/_app/docs/getting-started'
+    | '/_app/docs/model-sizes'
     | '/_app/docs/motivation'
     | '/_app/docs/tutorials'
     | '/_app/models/$id'
@@ -248,7 +260,7 @@ declare module '@tanstack/react-router' {
     '/_app': {
       id: '/_app'
       path: ''
-      fullPath: '/'
+      fullPath: ''
       preLoaderRoute: typeof AppRouteImport
       parentRoute: typeof rootRouteImport
     }
@@ -357,6 +369,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppDocsMotivationRouteImport
       parentRoute: typeof AppDocsRoute
     }
+    '/_app/docs/model-sizes': {
+      id: '/_app/docs/model-sizes'
+      path: '/model-sizes'
+      fullPath: '/docs/model-sizes'
+      preLoaderRoute: typeof AppDocsModelSizesRouteImport
+      parentRoute: typeof AppDocsRoute
+    }
     '/_app/docs/getting-started': {
       id: '/_app/docs/getting-started'
       path: '/getting-started'
@@ -376,12 +395,14 @@ declare module '@tanstack/react-router' {
 
 interface AppDocsRouteChildren {
   AppDocsGettingStartedRoute: typeof AppDocsGettingStartedRoute
+  AppDocsModelSizesRoute: typeof AppDocsModelSizesRoute
   AppDocsMotivationRoute: typeof AppDocsMotivationRoute
   AppDocsTutorialsRoute: typeof AppDocsTutorialsRoute
 }
 
 const AppDocsRouteChildren: AppDocsRouteChildren = {
   AppDocsGettingStartedRoute: AppDocsGettingStartedRoute,
+  AppDocsModelSizesRoute: AppDocsModelSizesRoute,
   AppDocsMotivationRoute: AppDocsMotivationRoute,
   AppDocsTutorialsRoute: AppDocsTutorialsRoute,
 }
@@ -440,13 +461,3 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}

@@ -110,6 +110,10 @@ function MotivationPage() {
 
       <DocH2>Next</DocH2>
       <DocP>
+        <Link to="/docs/model-sizes" className="underline underline-offset-2 hover:text-foreground">
+          Model sizes
+        </Link>
+        : free website path for models under 8B, Colab/local for larger models.{" "}
         <Link to="/docs/getting-started" className="underline underline-offset-2 hover:text-foreground">
           Getting Started
         </Link>

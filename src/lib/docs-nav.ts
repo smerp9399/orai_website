@@ -1,12 +1,13 @@
 export type DocsNavItem = {
   title: string;
-  href: "/docs/motivation" | "/docs/getting-started" | "/docs/tutorials";
+  href: "/docs/motivation" | "/docs/getting-started" | "/docs/tutorials" | "/docs/model-sizes";
   section?: string;
 };
 
 export const DOCS_NAV: DocsNavItem[] = [
   { title: "Motivation", href: "/docs/motivation" },
   { title: "Getting Started", href: "/docs/getting-started" },
+  { title: "Model sizes", href: "/docs/model-sizes" },
   { title: "Tutorials", href: "/docs/tutorials", section: "Tutorials" },
 ];
 

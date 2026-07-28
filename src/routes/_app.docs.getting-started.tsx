@@ -171,6 +171,12 @@ config = AuditConfig(
       <DocUl>
         <li>Free tier: up to 3 model audits every 30 calendar days (models below 8B params)</li>
         <li>
+          Larger models: run Seatbelt in Colab or locally. See{" "}
+          <Link to="/docs/model-sizes" className="underline underline-offset-2 hover:text-foreground">
+            Model sizes
+          </Link>
+        </li>
+        <li>
           Quick demo: <DocLink href={SEATBELT_COLAB_URL}>open the Colab notebook</DocLink>
         </li>
       </DocUl>
