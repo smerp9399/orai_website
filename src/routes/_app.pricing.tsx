@@ -5,13 +5,13 @@ import { CONTACT_MAILTO } from "@/lib/contact";
 
 const FREE_PERKS = [
   "Up to 3 model audits every 30 calendar days",
-  "Free for developers, PMs, and tech enthusiasts who want to test Responsible AI on their models",
+  "Free for tech enthusiasts who want to test Responsible AI on their models",
 ] as const;
 
 const ENTERPRISE_PERKS = [
-  "Reproducible reports",
-  "Signed scorecards by AI Engineers",
-  "Compliant with NY Local Law 144, EU AI Act, and many more",
+  "For organizations and teams that need to ship AI safely",
+  "Reproducible reports signed by AI Engineers",
+  "Customizable regulatory compliance presets with NY Local Law 144, EU AI Act, and more",
 ] as const;
 
 export const Route = createFileRoute("/_app/pricing")({
@@ -41,8 +41,7 @@ function Pricing() {
           <h2 className="font-display text-sm uppercase tracking-wide">Free</h2>
           <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
             Kick off your AI safety model evaluation. No credit card required for models below 8B
-            param. Built for developers who want to test responsible AI benchmarks on their LLMs and
-            SLMs.
+            param.
           </p>
           <ul className="mt-5 space-y-2 text-sm text-muted-foreground">
             {FREE_PERKS.map((t) => (

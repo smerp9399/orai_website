@@ -29,7 +29,7 @@ export const Route = createFileRoute("/_app/")({
   },
   head: () => ({
     meta: [
-      { title: "ORAI, Responsible AI audits for every model" },
+      { title: "orai: Responsible AI benchmarks for every model" },
       {
         name: "description",
         content:
@@ -201,13 +201,12 @@ function Home() {
               <h3 className="font-display text-sm uppercase tracking-wide">Free</h3>
               <p className="mt-4 font-pretendard text-sm leading-relaxed text-muted-foreground">
                 Kick off your AI safety model evaluation. No credit card required for models below 8B
-                param. Built for developers who want to test responsible AI benchmarks on their LLMs
-                and SLMs.
+                param.
               </p>
               <ul className="mt-5 space-y-2 font-pretendard text-sm text-muted-foreground">
                 {[
                   "Up to 3 model audits every 30 calendar days",
-                  "Free for developers, PMs, and tech enthusiasts who want to test Responsible AI on their models",
+                  "Free for tech enthusiasts who want to test Responsible AI on their models",
                 ].map((t) => (
                   <li key={t} className="flex items-start gap-2">
                     <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[var(--neon-blue)]" />
@@ -237,9 +236,9 @@ function Home() {
               </p>
               <ul className="mt-5 space-y-2 font-pretendard text-sm text-muted-foreground">
                 {[
-                  "Reproducible reports",
-                  "Signed scorecards by AI Engineers",
-                  "Compliant with NY Local Law 144, EU AI Act, and many more",
+                  "For organizations and teams that need to ship AI safely",
+                  "Reproducible reports signed by AI Engineers",
+                  "Customizable regulatory compliance presets with NY Local Law 144, EU AI Act, and more",
                 ].map((t) => (
                   <li key={t} className="flex items-start gap-2">
                     <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[var(--neon-blue)]" />
