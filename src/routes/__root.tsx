@@ -1,9 +1,11 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { useEffect, useRef } from "react";
 import {
   Outlet,
   Link,
   createRootRouteWithContext,
   useRouter,
+  useRouterState,
   HeadContent,
   Scripts,
 } from "@tanstack/react-router";
@@ -12,6 +14,16 @@ import { getCurrentUser } from "@/lib/api/auth.functions";
 import type { AuthUser } from "@/lib/auth";
 
 import appCss from "../styles.css?url";
+
+
+declare global {
+  interface Window {
+    dataLayer?: unknown[];
+    gtag?: (...args: unknown[]) => void;
+  }
+}
+
+const GA_MEASUREMENT_ID = "G-Y43HBML12K";
 
 function NotFoundComponent() {
   return (
@@ -149,6 +161,19 @@ function RootShell({ children }: { children: React.ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const search = useRouterState({ select: (s) => s.location.searchStr });
+  const isFirstLoad = useRef(true);
+
+  useEffect(() => {
+    // Initial pageview is sent by the gtag config snippet in <head>.
+    if (isFirstLoad.current) {
+      isFirstLoad.current = false;
+      return;
+    }
+    const page_path = `${pathname}${search}`;
+    window.gtag?.("config", GA_MEASUREMENT_ID, { page_path });
+  }, [pathname, search]);
 
   return (
     <QueryClientProvider client={queryClient}>
