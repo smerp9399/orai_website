@@ -35,7 +35,7 @@ function BlogIndex() {
         artificial intelligence and society can grow together.
       </p>
 
-      <div className="mt-10 flex flex-wrap gap-2">
+      <div className="mt-10 flex flex-wrap items-center justify-center gap-30">
         {FILTERS.map((filter) => {
           const selected = activeFilter === filter;
           return (
@@ -43,9 +43,9 @@ function BlogIndex() {
               key={filter}
               type="button"
               onClick={() => setActiveFilter(selected ? null : filter)}
-              className={`rounded-sm px-2.5 py-1 font-display text-xs font-semibold lowercase text-white transition-colors bg-[#3b5bff] ${
+              className={`rounded-sm bg-[var(--neon-green)] px-2.5 py-1 font-display text-xs font-semibold lowercase leading-none text-black transition-colors ${
                 selected
-                  ? "ring-2 ring-[#3b5bff]/70 ring-offset-2 ring-offset-background brightness-95"
+                  ? "ring-1 ring-[var(--neon-green)]/70 ring-offset-1 ring-offset-background brightness-95"
                   : "opacity-80 hover:opacity-100"
               }`}
             >
