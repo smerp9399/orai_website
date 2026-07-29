@@ -27,7 +27,7 @@ function BlogIndex() {
 
   return (
     <div className="mx-auto max-w-3xl px-6 py-20">
-      <h1 className="text-4xl font-bold tracking-tight md:text-5xl">
+      <h1 className="text-3xl font-bold tracking-tight md:text-4xl">
         Latest updates from the team
       </h1>
       <p className="mt-6 font-pretendard text-lg leading-relaxed text-muted-foreground">
@@ -43,10 +43,10 @@ function BlogIndex() {
               key={filter}
               type="button"
               onClick={() => setActiveFilter(selected ? null : filter)}
-              className={`rounded-sm px-3 py-1.5 font-display text-xs font-semibold lowercase transition-colors ${
+              className={`rounded-sm px-2.5 py-1 font-display text-xs font-semibold lowercase text-white transition-colors bg-[#3b5bff] ${
                 selected
-                  ? "bg-foreground text-background"
-                  : "bg-muted text-muted-foreground hover:bg-muted/80 hover:text-foreground"
+                  ? "ring-2 ring-[#3b5bff]/70 ring-offset-2 ring-offset-background brightness-95"
+                  : "opacity-80 hover:opacity-100"
               }`}
             >
               {filter}
