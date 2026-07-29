@@ -2,7 +2,9 @@ export type PostType = "release" | "brief" | "blog";
 
 export type BlogPost = {
   slug: string;
-  href: "/blog/introducing-seatbelt";
+  href:
+    | "/blog/introducing-seatbelt"
+    | "/blog/best-free-responsible-ai-tools-2026";
   date: string;
   type: PostType;
   title: string;
@@ -16,6 +18,19 @@ export type BlogPost = {
 export type BlogPostHref = BlogPost["href"];
 
 export const BLOG_POSTS: BlogPost[] = [
+  {
+    slug: "best-free-responsible-ai-tools-2026",
+    href: "/blog/best-free-responsible-ai-tools-2026",
+    date: "Jul 29 2026",
+    type: "brief",
+    title: "Best Free Responsible AI Tools 2026",
+    subtitle:
+      "Best free responsible-AI testing tools, ranked: Seatbelt, Inspect Petri, Stanford HELM, AILuminate & which to run first.",
+    description:
+      "Best free responsible-AI testing tools, ranked: Seatbelt, Inspect Petri, Stanford HELM, AILuminate & which to run first.",
+    ogUrl: "https://www.tryorai.com/blog/best-free-responsible-ai-tools-2026",
+    ogImage: "/blog/best-free-responsible-ai-tools-2026/hero.jpg",
+  },
   {
     slug: "introducing-seatbelt",
     href: "/blog/introducing-seatbelt",

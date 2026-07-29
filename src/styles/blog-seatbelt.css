@@ -625,6 +625,56 @@
     border-left-color: var(--teal);
   }
 
+  .blog-article .toc-sidebar a.is-active{
+    color: var(--teal);
+    border-left-color: var(--teal);
+    background: var(--teal-light);
+    font-weight: 600;
+    border-radius: 0 6px 6px 0;
+  }
+
+  /* TABLES */
+  .blog-article .table-scroll{
+    overflow-x: auto;
+    margin: 28px 0;
+    max-width: 100%;
+    -webkit-overflow-scrolling: touch;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--white);
+  }
+
+  .blog-article .prose table,
+  .blog-article .content-wrap table,
+  .blog-article .table-scroll table{
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+    line-height: 1.45;
+    margin: 0;
+    text-align: left;
+    color: var(--ink);
+  }
+
+  .blog-article .table-scroll > table{ margin-bottom: 0; }
+
+  .blog-article .prose th,
+  .blog-article .prose td,
+  .blog-article .table-scroll th,
+  .blog-article .table-scroll td{
+    border: 1px solid var(--border);
+    padding: 0.55rem 0.75rem;
+    vertical-align: top;
+    text-align: left;
+  }
+
+  .blog-article .prose thead th,
+  .blog-article .table-scroll thead th{
+    background: #F0EDE8;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
   @media (min-width: 960px) {
     .blog-article .post-layout{
       grid-template-columns: 240px minmax(0, 1fr);
