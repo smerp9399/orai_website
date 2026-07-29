@@ -43,9 +43,9 @@ function BlogIndex() {
               key={filter}
               type="button"
               onClick={() => setActiveFilter(selected ? null : filter)}
-              className={`rounded-sm bg-[var(--neon-green)] px-2.5 py-1 font-display text-xs font-semibold lowercase leading-none text-black transition-colors ${
+              className={`bg-[var(--neon-green)] px-2 py-1 font-pretendard text-[16px] font-medium lowercase leading-none text-black transition-colors ${
                 selected
-                  ? "ring-1 ring-[var(--neon-green)]/70 ring-offset-1 ring-offset-background brightness-95"
+                  ? "ring-1 ring-black/20 brightness-95"
                   : "opacity-80 hover:opacity-100"
               }`}
             >
@@ -64,7 +64,7 @@ function BlogIndex() {
             >
               <div className="flex items-start justify-between gap-4">
                 <time className="font-pretendard text-xs text-muted-foreground">{post.date}</time>
-                <span className="shrink-0 rounded-sm bg-foreground px-1 py-0 font-display text-[8px] font-semibold lowercase text-background">
+                <span className="shrink-0 bg-foreground px-2 py-1 font-pretendard text-[12px] font-medium lowercase leading-none text-background">
                   {post.type}
                 </span>
               </div>

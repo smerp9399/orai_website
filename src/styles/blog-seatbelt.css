@@ -165,9 +165,55 @@
     margin-bottom: 10px;
   }
 
-  .blog-article .callout ul{ margin: 0; padding-left: 20px; }
+  .blog-article .callout ul{ margin: 0; padding-left: 20px; list-style: disc; }
   .blog-article .callout li{ margin-bottom: 8px; }
   .blog-article .callout li:last-child{ margin-bottom: 0; }
+
+  /* Restore list markers (Tailwind preflight + article reset strip them) */
+  .blog-article .prose ul,
+  .blog-article .content-wrap ul{
+    margin: 0 0 1.25rem;
+    padding-left: 1.5rem;
+    color: var(--ink-mid);
+    list-style: disc;
+  }
+
+  .blog-article .prose ol,
+  .blog-article .content-wrap ol{
+    margin: 0 0 1.25rem;
+    padding-left: 1.5rem;
+    color: var(--ink-mid);
+    list-style: decimal;
+  }
+
+  .blog-article .prose li,
+  .blog-article .content-wrap li{
+    margin-bottom: 0.45rem;
+    display: list-item;
+  }
+
+  .blog-article .prose a,
+  .blog-article .content-wrap a{
+    color: var(--teal);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+  }
+
+  .blog-article .prose a:hover,
+  .blog-article .content-wrap a:hover{
+    color: #0B4F46;
+  }
+
+  .blog-article .prose code,
+  .blog-article .content-wrap code{
+    font-family: ui-monospace, "SF Mono", Monaco, monospace;
+    font-size: 0.9em;
+    background: #F0EDE8;
+    border: 1px solid var(--border);
+    padding: 0.1em 0.4em;
+    border-radius: 4px;
+    color: var(--ink);
+  }
 
   /* FIGURE */
   .blog-article .fig-wrap{
@@ -673,6 +719,15 @@
     background: #F0EDE8;
     font-weight: 600;
     color: var(--ink);
+  }
+
+  .blog-article .table-scroll td > ul{
+    margin: 0;
+    padding-left: 1.15rem;
+  }
+
+  .blog-article .table-scroll td > ul > li:last-child{
+    margin-bottom: 0;
   }
 
   @media (min-width: 960px) {

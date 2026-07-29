@@ -57,68 +57,108 @@
 <p>Instead of one pass/fail number, Seatbelt runs what we call a "Council of AI Agents": six specialist auditors that each examine your model from a different angle, then deliberate with each other before producing a final report — Deception, Fairness, Sociotechnical Risk, Regulatory Compliance (mapped to the EU AI Act, NYC Local Law 144, and NIST AI RMF), Transparency, and Privacy. Because the agents deliberate rather than simply vote, dissents get logged and preserved in the final report instead of averaged away.</p>
 <div class="fig-wrap"><img loading="lazy" alt="Verified Seatbelt report for Gemini 2.5 Flash" src="/blog/best-free-responsible-ai-tools-2026/seatbelt-gemini-2-5-flash-report.png" style="width:100%;height:auto;display:block;"></div>
 <p>What makes Seatbelt different from a documentation review or a self-reported checklist:</p>
-<p><strong>Pros:</strong></p>
-<ul>
+<p><strong>Price:</strong> Free, open source (Apache 2.0) for models smaller than 7B parameters and individual developers.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Pros</th>
+<th>Cons</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><ul>
 <li><strong>Live tests, talking directly to the model.</strong> Seatbelt runs against your actual, current model, not a static test set or a description of your model.</li>
 <li><strong>No benchmark contamination risk.</strong> Because it tests your live model directly rather than a fixed public dataset, there's no risk of the model having memorized the test.</li>
 <li><strong>No hallucination and not self-reported.</strong> Inspectable transcripts shows every probe and every model response is available for you to check yourself. You're not trusting a single opaque score. Seatbelt doesn't take your word, or your vendor's word, for how the model behaves. It asks the model directly.</li>
 <li><strong>A documented, reproducible starting point for regulatory conversations.</strong> A dated, versioned report is the kind of independent evidence a legal or compliance team can point to when asked what testing was actually done, though it's a floor, not a substitute for the deeper rigor of the tools further down this list.</li>
-</ul>
-<p><strong>Price:</strong> Free, open source (Apache 2.0) for models smaller than 7B parameters and individual developers.</p>
-<p><strong>Cons:</strong></p>
-<ul>
+</ul></td>
+<td><ul>
 <li>Young project (maintained by Orai), without the multi-year academic track record of HELM or the cross-industry adoption of AILuminate yet</li>
-</ul>
+</ul></td>
+</tr>
+</tbody>
+</table></div>
 <h3 id="2-inspect-petri-2025">2. Inspect Petri (2025)</h3>
 <p>Petri (Parallel Exploration Tool for Risky Interactions) was originally developed and published by Anthropic in October 2025, as part of the MATS program and the Anthropic Fellows program (<a href="https://alignment.anthropic.com/2025/petri/">Anthropic Alignment Science</a>). This entry covers Inspect Petri, the actively maintained open-source implementation built on the UK AI Security Institute's Inspect framework, developed by Meridian Labs in partnership with the UK AISI Red Team (<a href="https://github.com/meridianlabs-ai/inspect_petri">GitHub</a>; <a href="https://meridianlabs-ai.github.io/inspect_petri/">docs</a>).</p>
 <p>Petri runs live, multi-turn audits directly against your target model's API using three roles: an auditor that designs and executes scenarios from natural-language seed instructions, the target model being evaluated, and a judge that scores the resulting transcript across dozens of behavioral dimensions (sycophancy, deception, oversight subversion, reward hacking, and more). It ships with 170+ built-in conversation seeds and scores across 38 dimensions, and its interactive transcript viewer lets you inspect exactly what happened in an audit, not just the score it produced.</p>
 <p><strong>Price:</strong> Free, open source (MIT license). <code>pip install inspect-petri</code> covers the tool itself; running audits does consume API costs for whichever auditor, target, and judge models you configure.</p>
-<p><strong>Pros:</strong></p>
-<ul>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Pros</th>
+<th>Cons</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><ul>
 <li>Free, open source, MIT license</li>
 <li>Live, multi-turn probing directly against the target model's API, not documentation or self-report</li>
 <li>Built on the actively maintained Inspect framework, with broad compatibility across major model providers</li>
 <li>Large built-in scenario library (170+ seeds) and wide behavioral coverage (38 scoring dimensions)</li>
 <li>Interactive transcript viewer with conversation branching, rollback, and realism filtering</li>
-</ul>
-<p><strong>Cons:</strong></p>
-<ul>
+</ul></td>
+<td><ul>
 <li>Requires configuring and paying for API access to at least three model roles (auditor, target, judge); not zero marginal cost the way a fully local run is</li>
 <li>Built for alignment/deception research (sycophancy, reward hacking, oversight subversion), not around named legal or regulatory frameworks the way Seatbelt is</li>
 <li>Newer tool (released October 2025); less enterprise or compliance track record than HELM or AILuminate</li>
 <li>More setup than Seatbelt's single-command flow: three model roles and API keys to configure before your first audit</li>
-</ul>
+</ul></td>
+</tr>
+</tbody>
+</table></div>
 <h3 id="3-stanford-helm-and-helm-safety-2022-free-open-source">3. Stanford HELM and HELM Safety (2022) (Free, open source)</h3>
 <p>Stanford's Center for Research on Foundation Models (CRFM) built HELM as a broad multi-metric evaluation framework, scoring models on accuracy, calibration, robustness, fairness, bias, toxicity, and efficiency. HELM Safety is a sub-leaderboard within that framework focused specifically on harm categories. HELM was first published in November 2022 (<a href="https://arxiv.org/abs/2211.09110">arXiv:2211.09110</a>).</p>
 <p>One thing worth knowing before you rely on it: HELM entered maintenance mode as of June 1, 2026 (<a href="https://crfm.stanford.edu/helm/">Stanford CRFM</a>). That doesn't make its methodology less rigorous. It does mean you should treat it as a foundational reference framework rather than an actively-updated live leaderboard.</p>
-<p><strong>Pros:</strong></p>
-<ul>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Pros</th>
+<th>Cons</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><ul>
 <li>Broadest metric coverage of anything on this list (7 dimensions)</li>
 <li>Rigorous, widely cited academic methodology</li>
 <li>Good place to learn how comprehensive evaluation should be structured</li>
-</ul>
-<p><strong>Cons:</strong></p>
-<ul>
+</ul></td>
+<td><ul>
 <li>Maintenance mode since June 1, 2026; not the place to check this week's model rankings</li>
 <li>Heavier setup than Seatbelt's single install</li>
 <li>Requires understanding a broader metric taxonomy before results are actionable</li>
-</ul>
+</ul></td>
+</tr>
+</tbody>
+</table></div>
 <h3 id="4-mlcommons-ailuminate-2024">4. MLCommons AILuminate (2024)</h3>
 <p>AILuminate is an industry consortium benchmark from MLCommons, first released in December 2024 (<a href="https://mlcommons.org/2024/12/mlcommons-ailuminate-v1-0-release/">MLCommons</a>). It answers a narrower, more product-focused question: how does a given AI system handle 13 defined hazard categories (5 physical, 5 non-physical, 2 contextual)? It's tested across more than 24,000 prompts and graded on a Poor-to-Excellent scale (<a href="https://mlcommons.org/benchmarks/ailuminate/">MLCommons</a>).</p>
 <p>As of the July 2026 retrieval, 30 systems had been evaluated in total: 27 shown publicly (10 full AI systems and 17 bare models) plus 3 that opted out of public display (<a href="https://ailuminate.mlcommons.org/">MLCommons AILuminate leaderboard</a>).</p>
 <p><strong>Price:</strong> Free to consult; the public leaderboard and prompt set are open.</p>
-<p><strong>Pros:</strong></p>
-<ul>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Pros</th>
+<th>Cons</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><ul>
 <li>Free, public, standardized Poor-to-Excellent scale</li>
 <li>The closest thing to a public scoreboard against other real, named systems</li>
 <li>Large prompt set (24,000+) across a well-defined hazard taxonomy</li>
-</ul>
-<p><strong>Cons:</strong></p>
-<ul>
+</ul></td>
+<td><ul>
 <li>Best suited to checking where a named system lands, not a self-serve local audit of a private model</li>
 <li>Fewer dimensions than Seatbelt's six or HELM's seven</li>
 <li>No regulatory-mapping layer built in</li>
-</ul>
+</ul></td>
+</tr>
+</tbody>
+</table></div>
 <h3 id="5-the-academic-cluster-trustllm-2024-decodingtrust-2023-safetybench-2023-free-open-source">5. The academic cluster: TrustLLM (2024), DecodingTrust (2023), SafetyBench (2023) (Free, open-source)</h3>
 <p>Three more free tools worth knowing about, grouped here because they share a profile: academic-grade, fully open-source, free to run yourself, but each requires meaningfully more setup than Seatbelt's single <code>pip install</code>.</p>
 <ul>
@@ -126,18 +166,28 @@
 <li><strong>DecodingTrust</strong> (2023): built at UIUC, winner of the NeurIPS 2023 Outstanding Paper award, evaluating toxicity, bias, robustness, privacy, and machine ethics (<a href="https://decodingtrust.github.io/">DecodingTrust</a>).</li>
 <li><strong>SafetyBench</strong> (2023): from Tsinghua's CoAI group, testing 7 safety categories through 11,435 bilingual multiple-choice questions (<a href="https://arxiv.org/abs/2309.07045">arXiv:2309.07045</a>; <a href="https://github.com/thu-coai/SafetyBench">GitHub</a>).</li>
 </ul>
-<p><strong>Pros:</strong></p>
-<ul>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Pros</th>
+<th>Cons</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><ul>
 <li>Peer-reviewed rigor, including a NeurIPS Outstanding Paper award (DecodingTrust)</li>
 <li>Broadest combined dataset and dimension coverage of anything on this list</li>
 <li>Fully free and fully open</li>
-</ul>
-<p><strong>Cons:</strong></p>
-<ul>
+</ul></td>
+<td><ul>
 <li>Most setup-intensive option here: clone each repo, install its dataset and eval harness separately</li>
 <li>Expect a multi-day setup, not a multi-hour one</li>
 <li>Wrong tool for "I need a read on my chatbot before Thursday's release"</li>
-</ul>
+</ul></td>
+</tr>
+</tbody>
+</table></div>
 <h2 id="feature-comparison">Feature Comparison</h2>
 <div class="table-scroll"><table>
 <thead>
