@@ -1,7 +1,15 @@
 # Trusted Seatbelt runner (pointer + Action)
 
-Leaderboard scores are produced only by this runner. Users submit a Hugging Face
-model pointer on the website; they never upload JSON scorecards.
+Leaderboard scores are produced only by the trusted runner. Users submit a
+Hugging Face model pointer on the website; they never upload JSON scorecards.
+
+The Action lives in a **separate public repo** so audits use free GitHub-hosted
+minutes without making this website repo public:
+
+**https://github.com/o-rai/orai-seatbelt-runner**
+
+Submit-only: no cron. The website dispatches `seatbelt_audit_queued` when a
+model is queued.
 
 ## One-time setup
 
@@ -9,16 +17,13 @@ model pointer on the website; they never upload JSON scorecards.
 2. On Vercel (website), set:
    - `SUPABASE_SERVICE_ROLE_KEY`
    - `RUNNER_SECRET` (long random string)
-   - `GITHUB_DISPATCH_TOKEN` (PAT with `repo` scope to trigger workflows)
-   - `GITHUB_DISPATCH_REPO` = `smerp9399/orai_website` (must match the GitHub repo Vercel deploys from)
-3. In that GitHub repo → Settings → Secrets and variables → Actions, set:
+   - `GITHUB_DISPATCH_TOKEN` (PAT that can dispatch to the runner repo)
+   - `GITHUB_DISPATCH_REPO` = `o-rai/orai-seatbelt-runner`
+3. In **o-rai/orai-seatbelt-runner** → Settings → Secrets and variables → Actions:
    - `ORAI_API_BASE` = `https://www.tryorai.com` (no trailing slash)
    - `RUNNER_SECRET` = same value as Vercel
-   - `HF_TOKEN` = Hugging Face token (needed for Inference API / gated models)
-4. Enable Actions. The workflow runs on:
-   - `repository_dispatch` when a user submits an HF model
-   - schedule every 30 minutes (backstop)
-   - manual `workflow_dispatch`
+   - `HF_TOKEN` = Hugging Face token (needed for gated models / rate limits)
+4. Enable Actions on the public runner repo.
 
 ## Flow
 
@@ -31,6 +36,8 @@ model pointer on the website; they never upload JSON scorecards.
 6. Website stores scores with `verified_at` / `verified_by`. Leaderboard reads only those rows.
 
 ## Local dry run
+
+From this website repo (or the public runner repo):
 
 ```bash
 export ORAI_API_BASE=http://localhost:8080
