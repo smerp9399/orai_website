@@ -29,6 +29,7 @@ import { Route as AppDocsMotivationRouteImport } from './routes/_app.docs.motiva
 import { Route as AppDocsModelSizesRouteImport } from './routes/_app.docs.model-sizes'
 import { Route as AppDocsGettingStartedRouteImport } from './routes/_app.docs.getting-started'
 import { Route as AppBlogIntroducingSeatbeltRouteImport } from './routes/_app.blog.introducing-seatbelt'
+import { Route as AppBlogBestPaidResponsibleAiTools2026RouteImport } from './routes/_app.blog.best-paid-responsible-ai-tools-2026'
 import { Route as AppBlogBestFreeResponsibleAiTools2026RouteImport } from './routes/_app.blog.best-free-responsible-ai-tools-2026'
 import { Route as AppAuditIdRouteImport } from './routes/_app.audit.$id'
 
@@ -132,6 +133,12 @@ const AppBlogIntroducingSeatbeltRoute =
     path: '/introducing-seatbelt',
     getParentRoute: () => AppBlogRoute,
   } as any)
+const AppBlogBestPaidResponsibleAiTools2026Route =
+  AppBlogBestPaidResponsibleAiTools2026RouteImport.update({
+    id: '/best-paid-responsible-ai-tools-2026',
+    path: '/best-paid-responsible-ai-tools-2026',
+    getParentRoute: () => AppBlogRoute,
+  } as any)
 const AppBlogBestFreeResponsibleAiTools2026Route =
   AppBlogBestFreeResponsibleAiTools2026RouteImport.update({
     id: '/best-free-responsible-ai-tools-2026',
@@ -159,6 +166,7 @@ export interface FileRoutesByFullPath {
   '/auth/callback': typeof AuthCallbackRoute
   '/audit/$id': typeof AppAuditIdRoute
   '/blog/best-free-responsible-ai-tools-2026': typeof AppBlogBestFreeResponsibleAiTools2026Route
+  '/blog/best-paid-responsible-ai-tools-2026': typeof AppBlogBestPaidResponsibleAiTools2026Route
   '/blog/introducing-seatbelt': typeof AppBlogIntroducingSeatbeltRoute
   '/docs/getting-started': typeof AppDocsGettingStartedRoute
   '/docs/model-sizes': typeof AppDocsModelSizesRoute
@@ -181,6 +189,7 @@ export interface FileRoutesByTo {
   '/': typeof AppIndexRoute
   '/audit/$id': typeof AppAuditIdRoute
   '/blog/best-free-responsible-ai-tools-2026': typeof AppBlogBestFreeResponsibleAiTools2026Route
+  '/blog/best-paid-responsible-ai-tools-2026': typeof AppBlogBestPaidResponsibleAiTools2026Route
   '/blog/introducing-seatbelt': typeof AppBlogIntroducingSeatbeltRoute
   '/docs/getting-started': typeof AppDocsGettingStartedRoute
   '/docs/model-sizes': typeof AppDocsModelSizesRoute
@@ -206,6 +215,7 @@ export interface FileRoutesById {
   '/_app/': typeof AppIndexRoute
   '/_app/audit/$id': typeof AppAuditIdRoute
   '/_app/blog/best-free-responsible-ai-tools-2026': typeof AppBlogBestFreeResponsibleAiTools2026Route
+  '/_app/blog/best-paid-responsible-ai-tools-2026': typeof AppBlogBestPaidResponsibleAiTools2026Route
   '/_app/blog/introducing-seatbelt': typeof AppBlogIntroducingSeatbeltRoute
   '/_app/docs/getting-started': typeof AppDocsGettingStartedRoute
   '/_app/docs/model-sizes': typeof AppDocsModelSizesRoute
@@ -231,6 +241,7 @@ export interface FileRouteTypes {
     | '/auth/callback'
     | '/audit/$id'
     | '/blog/best-free-responsible-ai-tools-2026'
+    | '/blog/best-paid-responsible-ai-tools-2026'
     | '/blog/introducing-seatbelt'
     | '/docs/getting-started'
     | '/docs/model-sizes'
@@ -253,6 +264,7 @@ export interface FileRouteTypes {
     | '/'
     | '/audit/$id'
     | '/blog/best-free-responsible-ai-tools-2026'
+    | '/blog/best-paid-responsible-ai-tools-2026'
     | '/blog/introducing-seatbelt'
     | '/docs/getting-started'
     | '/docs/model-sizes'
@@ -277,6 +289,7 @@ export interface FileRouteTypes {
     | '/_app/'
     | '/_app/audit/$id'
     | '/_app/blog/best-free-responsible-ai-tools-2026'
+    | '/_app/blog/best-paid-responsible-ai-tools-2026'
     | '/_app/blog/introducing-seatbelt'
     | '/_app/docs/getting-started'
     | '/_app/docs/model-sizes'
@@ -433,6 +446,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppBlogIntroducingSeatbeltRouteImport
       parentRoute: typeof AppBlogRoute
     }
+    '/_app/blog/best-paid-responsible-ai-tools-2026': {
+      id: '/_app/blog/best-paid-responsible-ai-tools-2026'
+      path: '/best-paid-responsible-ai-tools-2026'
+      fullPath: '/blog/best-paid-responsible-ai-tools-2026'
+      preLoaderRoute: typeof AppBlogBestPaidResponsibleAiTools2026RouteImport
+      parentRoute: typeof AppBlogRoute
+    }
     '/_app/blog/best-free-responsible-ai-tools-2026': {
       id: '/_app/blog/best-free-responsible-ai-tools-2026'
       path: '/best-free-responsible-ai-tools-2026'
@@ -452,6 +472,7 @@ declare module '@tanstack/react-router' {
 
 interface AppBlogRouteChildren {
   AppBlogBestFreeResponsibleAiTools2026Route: typeof AppBlogBestFreeResponsibleAiTools2026Route
+  AppBlogBestPaidResponsibleAiTools2026Route: typeof AppBlogBestPaidResponsibleAiTools2026Route
   AppBlogIntroducingSeatbeltRoute: typeof AppBlogIntroducingSeatbeltRoute
   AppBlogIndexRoute: typeof AppBlogIndexRoute
 }
@@ -459,6 +480,8 @@ interface AppBlogRouteChildren {
 const AppBlogRouteChildren: AppBlogRouteChildren = {
   AppBlogBestFreeResponsibleAiTools2026Route:
     AppBlogBestFreeResponsibleAiTools2026Route,
+  AppBlogBestPaidResponsibleAiTools2026Route:
+    AppBlogBestPaidResponsibleAiTools2026Route,
   AppBlogIntroducingSeatbeltRoute: AppBlogIntroducingSeatbeltRoute,
   AppBlogIndexRoute: AppBlogIndexRoute,
 }

@@ -4,7 +4,8 @@ export type BlogPost = {
   slug: string;
   href:
     | "/blog/introducing-seatbelt"
-    | "/blog/best-free-responsible-ai-tools-2026";
+    | "/blog/best-free-responsible-ai-tools-2026"
+    | "/blog/best-paid-responsible-ai-tools-2026";
   date: string;
   type: PostType;
   title: string;
@@ -18,6 +19,19 @@ export type BlogPost = {
 export type BlogPostHref = BlogPost["href"];
 
 export const BLOG_POSTS: BlogPost[] = [
+  {
+    slug: "best-paid-responsible-ai-tools-2026",
+    href: "/blog/best-paid-responsible-ai-tools-2026",
+    date: "Aug 9 2026",
+    type: "brief",
+    title: "Best Paid Responsible AI Tools 2026",
+    subtitle:
+      "Best paid responsible-AI audit & governance tools, ranked: Orai, BABL AI, Credo AI, Holistic AI — pricing, pros/cons, and which to buy first.",
+    description:
+      "Best paid responsible-AI audit & governance tools, ranked: Orai, BABL AI, Credo AI, Holistic AI: pricing, pros/cons, and which to buy first.",
+    ogUrl: "https://www.tryorai.com/blog/best-paid-responsible-ai-tools-2026",
+    ogImage: "/blog/best-paid-responsible-ai-tools-2026/hero.jpg",
+  },
   {
     slug: "best-free-responsible-ai-tools-2026",
     href: "/blog/best-free-responsible-ai-tools-2026",
