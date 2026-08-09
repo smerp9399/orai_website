@@ -23,7 +23,7 @@ export const BLOG_POSTS: BlogPost[] = [
     slug: "best-paid-responsible-ai-tools-2026",
     href: "/blog/best-paid-responsible-ai-tools-2026",
     date: "Aug 9 2026",
-    type: "brief",
+    type: "blog",
     title: "Best Paid Responsible AI Tools 2026",
     subtitle:
       "Best paid responsible-AI audit & governance tools, ranked: Orai, BABL AI, Credo AI, Holistic AI — pricing, pros/cons, and which to buy first.",
@@ -36,7 +36,7 @@ export const BLOG_POSTS: BlogPost[] = [
     slug: "best-free-responsible-ai-tools-2026",
     href: "/blog/best-free-responsible-ai-tools-2026",
     date: "Jul 29 2026",
-    type: "brief",
+    type: "blog",
     title: "Best Free Responsible AI Tools 2026",
     subtitle:
       "Best free responsible-AI testing tools, ranked: Seatbelt, Inspect Petri, Stanford HELM, AILuminate & which to run first.",
