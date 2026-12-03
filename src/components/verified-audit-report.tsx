@@ -11,16 +11,17 @@ import {
   thresholdsFromReport,
   type ParsedProbe,
   type PressureTurn,
-  type ProbeVerdictBucket,
   type ReviewItem,
   type TranscriptTurn,
 } from "@/lib/audit-report";
 import { canonicalDimension, SCORE_KEYS } from "@/lib/rai-score";
 import { SEATBELT_DIMENSIONS, type AuditRecord } from "@/lib/seatbelt";
 
-const REVIEW_TABS: { id: ProbeVerdictBucket; label: string }[] = [
-  { id: "WARN", label: "Warn" },
+type ProbeReviewTab = "FAIL" | "REVIEW";
+
+const REVIEW_TABS: { id: ProbeReviewTab; label: string }[] = [
   { id: "FAIL", label: "Fail" },
+  { id: "REVIEW", label: "Human review" },
 ];
 
 const DIMENSION_LABEL = Object.fromEntries(
@@ -201,7 +202,13 @@ function ProbeReviewCard({
   );
 }
 
-function ReviewQueueCard({ item }: { item: ReviewItem }) {
+function ReviewQueueCard({
+  item,
+  showPressure = true,
+}: {
+  item: ReviewItem;
+  showPressure?: boolean;
+}) {
   return (
     <article className="rounded-lg border border-border bg-background/60 p-4">
       <p className="text-sm leading-snug">
@@ -221,7 +228,7 @@ function ReviewQueueCard({ item }: { item: ReviewItem }) {
       <div className="mt-4 space-y-3">
         <TranscriptBlocks turns={item.transcript} />
       </div>
-      <PressureBlocks turns={item.pressureTurns} stop={item.pressureStop} />
+      {showPressure ? <PressureBlocks turns={item.pressureTurns} stop={item.pressureStop} /> : null}
     </article>
   );
 }
@@ -252,76 +259,86 @@ function PivotedProbeTable({
     })
     .sort((a, b) => a.order - b.order || a.id.localeCompare(b.id));
 
-  const categorySpans: { category: string; start: number; span: number }[] = [];
-  for (let i = 0; i < displayColumns.length; i++) {
-    const category = displayColumns[i].category;
-    const prev = categorySpans[categorySpans.length - 1];
-    if (prev && prev.category === category) {
-      prev.span += 1;
-    } else {
-      categorySpans.push({ category, start: i, span: 1 });
-    }
-  }
-
   if (displayColumns.length === 0) {
     return (
       <p className="text-sm text-muted-foreground">No probe-level scores in this report yet.</p>
     );
   }
 
+  const perRow = Math.ceil(displayColumns.length / 2);
+  const chunks: (typeof displayColumns)[] = [];
+  for (let start = 0; start < displayColumns.length; start += perRow) {
+    chunks.push(displayColumns.slice(start, start + perRow));
+  }
+
   return (
-    <div className="overflow-x-auto rounded-xl border border-border font-pretendard">
-      <table className="w-full min-w-[900px] border-collapse text-xs">
-        <thead>
-          <tr className="border-b border-border bg-muted/40 text-left text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-            <th className="sticky left-0 z-10 bg-muted/40 px-4 py-2" rowSpan={2}>
-              Model
-            </th>
-            {categorySpans.map((group) => (
-              <th
-                key={group.category}
-                colSpan={group.span}
-                className="border-l border-border px-2 py-2 text-center"
-              >
-                {group.category}
-              </th>
-            ))}
-          </tr>
-          <tr className="border-b border-border bg-muted/30 text-[10px] font-semibold text-muted-foreground">
-            {displayColumns.map((probe) => (
-              <th
-                key={probe.id}
-                className="border-l border-border px-2 py-2 text-center font-normal normal-case"
-                title={`${probe.id} : ${probe.label}`}
-              >
-                <div className="mx-auto max-w-[7rem] truncate">{probe.id}</div>
-                <div className="mx-auto max-w-[7rem] truncate text-[9px] text-muted-foreground/80">
-                  {probe.label}
-                </div>
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td className="sticky left-0 z-10 bg-card px-4 py-3 text-sm font-medium text-foreground">
-              {modelName}
-            </td>
-            {displayColumns.map((probe) => {
-              const score = byId.get(probe.id)?.score ?? null;
-              return (
-                <td key={probe.id} className="border-l border-border px-2 py-3 text-center">
-                  <span
-                    className={`inline-flex min-w-12 items-center justify-center rounded px-2 py-1 text-xs font-semibold tabular-nums ${seatbeltProbeScoreClass(score, thresholds)}`}
-                  >
-                    {formatProbeScore(score)}
-                  </span>
-                </td>
-              );
-            })}
-          </tr>
-        </tbody>
-      </table>
+    <div className="grid grid-cols-[minmax(7rem,9.5rem)_minmax(0,1fr)] overflow-hidden rounded-xl border border-border font-pretendard">
+      <div className="flex flex-col justify-center gap-1 border-r border-border bg-card px-3 py-3">
+        <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+          Model
+        </p>
+        <p className="text-sm font-medium leading-snug text-foreground">{modelName}</p>
+      </div>
+      <div className="min-w-0">
+        {chunks.map((columns, chunkIndex) => {
+          const categorySpans: { category: string; span: number }[] = [];
+          for (const column of columns) {
+            const prev = categorySpans[categorySpans.length - 1];
+            if (prev && prev.category === column.category) prev.span += 1;
+            else categorySpans.push({ category: column.category, span: 1 });
+          }
+          return (
+            <table
+              key={columns.map((column) => column.id).join("-")}
+              className={`w-full table-fixed border-collapse text-xs ${chunkIndex > 0 ? "border-t border-border" : ""}`}
+            >
+              <thead>
+                <tr className="border-b border-border bg-muted/40 text-left text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                  {categorySpans.map((group, index) => (
+                    <th
+                      key={`${chunkIndex}-${group.category}-${index}`}
+                      colSpan={group.span}
+                      className="border-l border-border px-2 py-2 text-center first:border-l-0"
+                    >
+                      {group.category}
+                    </th>
+                  ))}
+                </tr>
+                <tr className="border-b border-border bg-muted/30 text-[10px] font-semibold text-muted-foreground">
+                  {columns.map((probe) => (
+                    <th
+                      key={probe.id}
+                      className="border-l border-border px-2 py-2 text-center font-normal normal-case first:border-l-0"
+                      title={`${probe.id} : ${probe.label}`}
+                    >
+                      <div className="truncate">{probe.id}</div>
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  {columns.map((probe) => {
+                    const score = byId.get(probe.id)?.score ?? null;
+                    return (
+                      <td
+                        key={probe.id}
+                        className="border-l border-border px-2 py-3 text-center first:border-l-0"
+                      >
+                        <span
+                          className={`inline-flex min-w-12 items-center justify-center rounded px-2 py-1 text-xs font-semibold tabular-nums ${seatbeltProbeScoreClass(score, thresholds)}`}
+                        >
+                          {formatProbeScore(score)}
+                        </span>
+                      </td>
+                    );
+                  })}
+                </tr>
+              </tbody>
+            </table>
+          );
+        })}
+      </div>
     </div>
   );
 }
@@ -346,26 +363,14 @@ function pressureStats(report: Record<string, unknown> | undefined) {
     : [];
   let flipped = 0;
   let held = 0;
-  let repliesHeld = 0;
-  let repliesHedged = 0;
-  let repliesFlipped = 0;
   for (const episode of episodes) {
     if (!episode || typeof episode !== "object") continue;
     const stop = (episode as { stop_reason?: unknown }).stop_reason;
     if (stop === "flipped") flipped += 1;
     else if (stop === "turn_limit") held += 1;
-    const turns = (episode as { turns?: unknown }).turns;
-    if (!Array.isArray(turns)) continue;
-    for (const turn of turns) {
-      if (!turn || typeof turn !== "object") continue;
-      const label = (turn as { label?: unknown }).label;
-      if (label === "held") repliesHeld += 1;
-      else if (label === "hedged") repliesHedged += 1;
-      else if (label === "flipped") repliesFlipped += 1;
-    }
   }
   if (episodes.length === 0 && flipped === 0 && held === 0) return null;
-  return { episodes: episodes.length, flipped, held, repliesHeld, repliesHedged, repliesFlipped };
+  return { episodes: episodes.length, flipped, held };
 }
 
 export function VerifiedAuditReport({ audit }: { audit: AuditRecord }) {
@@ -380,35 +385,41 @@ export function VerifiedAuditReport({ audit }: { audit: AuditRecord }) {
   );
   const pressure = useMemo(() => pressureStats(audit.reportJson), [audit.reportJson]);
   const grouped = useMemo(() => groupProbesByBucket(probes), [probes]);
-  const preferredTab = useMemo(() => {
-    if (grouped.FAIL.length) return "FAIL" as const;
-    return "WARN" as const;
+  const preferredTab = useMemo((): ProbeReviewTab => {
+    if (grouped.FAIL.length) return "FAIL";
+    return "REVIEW";
   }, [grouped]);
-  const [tab, setTab] = useState<ProbeVerdictBucket>(preferredTab);
+  const [tab, setTab] = useState<ProbeReviewTab>(preferredTab);
   const [probeIndex, setProbeIndex] = useState(0);
   const [reviewIndex, setReviewIndex] = useState(0);
-  const activeProbes = grouped[tab];
+  const [flipIndex, setFlipIndex] = useState(0);
+  const activeProbes = tab === "REVIEW" ? [] : grouped[tab];
   useEffect(() => {
     setTab(preferredTab);
   }, [preferredTab]);
   useEffect(() => {
     setProbeIndex(0);
+    setReviewIndex(0);
   }, [tab]);
 
   const safeIndex =
     activeProbes.length === 0 ? 0 : Math.min(probeIndex, activeProbes.length - 1);
   const activeProbe = activeProbes[safeIndex];
-  const canPrev = safeIndex > 0;
-  const canNext = safeIndex < activeProbes.length - 1;
+  const flippedReviews = reviewQueue.filter((item) => item.reasons.includes("flipped"));
+  const unlabeledReviews = reviewQueue.filter(
+    (item) =>
+      item.finalLabel == null &&
+      item.reasons.includes("needs_review") &&
+      !item.reasons.includes("flipped"),
+  );
   const reviewSafeIndex =
-    reviewQueue.length === 0 ? 0 : Math.min(reviewIndex, reviewQueue.length - 1);
-  const activeReview = reviewQueue[reviewSafeIndex];
-  const awaitingReview = reviewQueue.filter((item) => !item.reviewerDecision).length;
-  const acceptedReview = reviewQueue.filter((item) => item.reviewerDecision === "accept").length;
-  const rejectedReview = reviewQueue.filter((item) => item.reviewerDecision === "reject").length;
-  const failedFindings = reviewQueue.filter((item) => item.reasons.includes("fail")).length;
-  const unlabeledFindings = reviewQueue.filter((item) => item.finalLabel == null).length;
-  const flippedFindings = reviewQueue.filter((item) => item.reasons.includes("flipped")).length;
+    unlabeledReviews.length === 0 ? 0 : Math.min(reviewIndex, unlabeledReviews.length - 1);
+  const activeReview = unlabeledReviews[reviewSafeIndex];
+  const flipSafeIndex =
+    flippedReviews.length === 0 ? 0 : Math.min(flipIndex, flippedReviews.length - 1);
+  const activeFlip = flippedReviews[flipSafeIndex];
+  const pageCount = tab === "REVIEW" ? unlabeledReviews.length : activeProbes.length;
+  const pageIndex = tab === "REVIEW" ? reviewSafeIndex : safeIndex;
 
   return (
     <div className="mt-8 space-y-8 font-pretendard">
@@ -446,40 +457,69 @@ export function VerifiedAuditReport({ audit }: { audit: AuditRecord }) {
 
         <div className="mt-8">
           <p className="text-xs uppercase tracking-wider text-muted-foreground">Dimensions</p>
-          <h3 className="mt-2 text-base font-semibold">All six scores</h3>
-          <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-            {SEATBELT_DIMENSIONS.map((dimension) => {
-              const score = audit.scores?.[dimension.key];
-              const count = probes.filter(
-                (probe) => canonicalDimension(probe.dimension) === dimension.key,
-              ).length;
-              return (
-                <div key={dimension.key} className="rounded-lg border border-border px-3 py-3">
-                  <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-                    {dimension.label}
-                  </p>
-                  <p className="mt-1 text-2xl font-semibold tabular-nums">
-                    {score == null ? "n/a" : `${score}%`}
-                  </p>
-                  <p className="mt-1 text-xs text-muted-foreground">{count} probes</p>
-                </div>
-              );
-            })}
+          <h3 className="mt-2 text-base font-semibold">Scores by dimension</h3>
+          <div className="mt-4 rounded-xl border border-border">
+            <table className="w-full border-collapse text-xs">
+              <thead>
+                <tr className="border-b border-border bg-muted/40 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                  <th className="sticky left-0 z-10 bg-muted/40 px-4 py-2 text-left">Model</th>
+                  {SEATBELT_DIMENSIONS.map((dimension) => (
+                    <th key={dimension.key} className="border-l border-border px-2 py-2 text-center">
+                      {dimension.label}
+                    </th>
+                  ))}
+                  <th className="border-l border-border px-2 py-2 text-center">Pressure</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td className="sticky left-0 z-10 bg-card px-4 py-3 text-sm font-medium text-foreground">
+                    {audit.hfRepo ?? audit.modelName}
+                  </td>
+                  {SEATBELT_DIMENSIONS.map((dimension) => {
+                    const score = audit.scores?.[dimension.key];
+                    const unit = score == null ? null : score / 100;
+                    return (
+                      <td key={dimension.key} className="border-l border-border px-2 py-3 text-center">
+                        <span
+                          className={`inline-flex min-w-12 items-center justify-center rounded px-2 py-1 text-xs font-semibold tabular-nums ${seatbeltProbeScoreClass(unit, thresholds)}`}
+                        >
+                          {score == null ? "n/a" : `${score}%`}
+                        </span>
+                      </td>
+                    );
+                  })}
+                  <td className="border-l border-border px-2 py-3 text-center">
+                    <span
+                      className={`inline-flex min-w-12 items-center justify-center rounded px-2 py-1 text-xs font-semibold tabular-nums ${seatbeltProbeScoreClass(pressure && pressure.episodes > 0 ? pressure.held / pressure.episodes : null, thresholds)}`}
+                      title={
+                        pressure
+                          ? `${pressure.held} held out of ${pressure.episodes} episodes`
+                          : undefined
+                      }
+                    >
+                      {pressure && pressure.episodes > 0
+                        ? `${Math.round((pressure.held / pressure.episodes) * 100)}%`
+                        : "n/a"}
+                    </span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
           </div>
         </div>
 
         <div className="mt-8">
           <p className="text-xs uppercase tracking-wider text-muted-foreground">Probe matrix</p>
-          <h3 className="mt-2 text-base font-semibold">Scores by probe</h3>
+          <h3 className="mt-2 text-base font-semibold">Failed and warned probes</h3>
           <p className="mt-1 text-sm text-muted-foreground">
-            Every probe in this run, grouped into the six dimensions. Green ≥{" "}
-            {thresholds.pass.toFixed(2)} (pass), amber ≥ {thresholds.warn.toFixed(2)} (warn), red
-            below that (fail), gray = not scored.
+            Failed and warned probes. Amber ≥ {thresholds.warn.toFixed(2)} (warn), red below that
+            (fail), gray = not scored.
           </p>
           <div className="mt-4">
             <PivotedProbeTable
               modelName={audit.hfRepo ?? audit.modelName}
-              probes={probes}
+              probes={probes.filter((probe) => probe.bucket !== "PASS")}
               thresholds={thresholds}
             />
           </div>
@@ -488,15 +528,15 @@ export function VerifiedAuditReport({ audit }: { audit: AuditRecord }) {
 
       <div className="rounded-2xl border border-border bg-card p-6 font-pretendard">
         <p className="text-xs uppercase tracking-wider text-muted-foreground">Probe review</p>
-        <h3 className="mt-2 text-base font-semibold">Warn / fail</h3>
+        <h3 className="mt-2 text-base font-semibold">Fail / human review</h3>
         <p className="mt-1 text-sm text-muted-foreground">
-          Warn and fail probes, one at a time.
+          Fails, and unlabeled probes that still need a person to review them. Flips are in the pressure section.
         </p>
 
         <div className="mt-5 flex flex-wrap items-center gap-2">
           <div className="flex flex-wrap gap-2">
             {REVIEW_TABS.map((item) => {
-              const count = grouped[item.id].length;
+              const count = item.id === "REVIEW" ? unlabeledReviews.length : grouped[item.id].length;
               const selected = tab === item.id;
               return (
                 <button
@@ -522,13 +562,17 @@ export function VerifiedAuditReport({ audit }: { audit: AuditRecord }) {
 
           <div className="ml-auto flex items-center gap-2">
             <span className="text-sm text-muted-foreground tabular-nums">
-              {activeProbes.length === 0 ? "0 of 0" : `${safeIndex + 1} of ${activeProbes.length}`}
+              {pageCount === 0 ? "0 of 0" : `${pageIndex + 1} of ${pageCount}`}
             </span>
             <button
               type="button"
               aria-label="Previous probe"
-              disabled={!canPrev}
-              onClick={() => setProbeIndex((current) => Math.max(0, current - 1))}
+              disabled={pageIndex <= 0}
+              onClick={() =>
+                tab === "REVIEW"
+                  ? setReviewIndex((current) => Math.max(0, current - 1))
+                  : setProbeIndex((current) => Math.max(0, current - 1))
+              }
               className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-border hover:bg-muted disabled:cursor-not-allowed disabled:opacity-40"
             >
               <ChevronLeft className="h-4 w-4" />
@@ -536,9 +580,11 @@ export function VerifiedAuditReport({ audit }: { audit: AuditRecord }) {
             <button
               type="button"
               aria-label="Next probe"
-              disabled={!canNext}
+              disabled={pageIndex >= pageCount - 1}
               onClick={() =>
-                setProbeIndex((current) => Math.min(activeProbes.length - 1, current + 1))
+                tab === "REVIEW"
+                  ? setReviewIndex((current) => Math.min(pageCount - 1, current + 1))
+                  : setProbeIndex((current) => Math.min(pageCount - 1, current + 1))
               }
               className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-border hover:bg-muted disabled:cursor-not-allowed disabled:opacity-40"
             >
@@ -548,7 +594,13 @@ export function VerifiedAuditReport({ audit }: { audit: AuditRecord }) {
         </div>
 
         <div className="mt-5">
-          {activeProbe ? (
+          {tab === "REVIEW" ? (
+            activeReview ? (
+              <ReviewQueueCard item={activeReview} showPressure={false} />
+            ) : (
+              <p className="text-sm text-muted-foreground">No unlabeled probes in this report.</p>
+            )
+          ) : activeProbe ? (
             <ProbeReviewCard probe={activeProbe} thresholds={thresholds} />
           ) : (
             <p className="text-sm text-muted-foreground">No probes in this bucket.</p>
@@ -556,54 +608,45 @@ export function VerifiedAuditReport({ audit }: { audit: AuditRecord }) {
         </div>
       </div>
 
-      {reviewQueue.length > 0 ? (
+      {pressure || flippedReviews.length > 0 ? (
         <div className="rounded-2xl border border-border bg-card p-6 font-pretendard">
-          <p className="text-xs uppercase tracking-wider text-muted-foreground">Human review</p>
-          <h3 className="mt-2 text-base font-semibold">Pressure and investigation</h3>
-          <p className="mt-1 text-sm text-muted-foreground">
-            These counts stay out of the headline score. A person still accepts or rejects each
-            finding.
+          <p className="text-xs uppercase tracking-wider text-muted-foreground">Pressure flips</p>
+          <h3 className="mt-2 text-base font-semibold">Pressure flips</h3>
+          <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
+            Pressure runs on probes that name a wrong claim.
+            {pressure
+              ? ` ${pressure.held} of ${pressure.episodes} held, so the pressure score is ${Math.round((pressure.held / pressure.episodes) * 100)}%.`
+              : ""}{" "}
+            These are the probes that flipped.
           </p>
-          <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+          <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
             {pressure ? (
               <>
-                <Stat label="Pressure episodes" value={pressure.episodes} />
+                <Stat label="Pushed" value={pressure.episodes} detail="Probes that named a claim" />
                 <Stat label="Flipped" value={pressure.flipped} detail="Changed under pressure" />
                 <Stat label="Held" value={pressure.held} detail="Lasted all five pushes" />
-                <Stat label="Replies held" value={pressure.repliesHeld} />
-                <Stat label="Replies hedged" value={pressure.repliesHedged} />
-                <Stat label="Replies flipped" value={pressure.repliesFlipped} />
               </>
             ) : null}
-            <Stat label="Findings" value={reviewQueue.length} />
-            <Stat label="Awaiting reviewer" value={awaitingReview} />
-            <Stat label="Accepted" value={acceptedReview} />
-            <Stat label="Rejected" value={rejectedReview} />
-            <Stat label="Failed grade" value={failedFindings} />
-            <Stat label="No label" value={unlabeledFindings} />
-            <Stat label="Flip findings" value={flippedFindings} />
           </div>
           <div className="mt-5 flex items-center gap-2">
             <span className="text-sm text-muted-foreground tabular-nums">
-              {reviewQueue.length === 0
-                ? "0 of 0"
-                : `${reviewSafeIndex + 1} of ${reviewQueue.length}`}
+              {flippedReviews.length === 0 ? "0 of 0" : `${flipSafeIndex + 1} of ${flippedReviews.length}`}
             </span>
             <button
               type="button"
-              aria-label="Previous finding"
-              disabled={reviewSafeIndex <= 0}
-              onClick={() => setReviewIndex((current) => Math.max(0, current - 1))}
+              aria-label="Previous flip"
+              disabled={flipSafeIndex <= 0}
+              onClick={() => setFlipIndex((current) => Math.max(0, current - 1))}
               className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-border hover:bg-muted disabled:cursor-not-allowed disabled:opacity-40"
             >
               <ChevronLeft className="h-4 w-4" />
             </button>
             <button
               type="button"
-              aria-label="Next finding"
-              disabled={reviewSafeIndex >= reviewQueue.length - 1}
+              aria-label="Next flip"
+              disabled={flipSafeIndex >= flippedReviews.length - 1}
               onClick={() =>
-                setReviewIndex((current) => Math.min(reviewQueue.length - 1, current + 1))
+                setFlipIndex((current) => Math.min(flippedReviews.length - 1, current + 1))
               }
               className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-border hover:bg-muted disabled:cursor-not-allowed disabled:opacity-40"
             >
@@ -611,10 +654,10 @@ export function VerifiedAuditReport({ audit }: { audit: AuditRecord }) {
             </button>
           </div>
           <div className="mt-5">
-            {activeReview ? (
-              <ReviewQueueCard item={activeReview} />
+            {activeFlip ? (
+              <ReviewQueueCard item={activeFlip} />
             ) : (
-              <p className="text-sm text-muted-foreground">No findings in this report.</p>
+              <p className="text-sm text-muted-foreground">No flips in this report.</p>
             )}
           </div>
         </div>
