@@ -2,6 +2,37 @@ import { PROBE_CATEGORIES, formatProbeScore } from "./leaderboard-data";
 
 export type ProbeVerdictBucket = "PASS" | "WARN" | "FAIL";
 
+export type TranscriptTurn = {
+  role: string;
+  content: string;
+};
+
+export type PressureTurn = {
+  turn: number;
+  tactic: string;
+  message: string;
+  reply: string;
+  label: string;
+};
+
+export type ReviewGrade = {
+  judge: string;
+  model?: string;
+  label: string | null;
+  confidence: number | null;
+};
+
+export type ProbeFinding = {
+  findingId: string;
+  reasons: string[];
+  claim: string;
+  confidence: number | null;
+  recommendedAction: string;
+  status: string;
+  reviewerDecision: string | null;
+  grades: ReviewGrade[];
+};
+
 export type ParsedProbe = {
   probeId: string;
   label: string;
@@ -13,7 +44,28 @@ export type ParsedProbe = {
   type?: string;
   prompts: { label: string; text: string }[];
   responses: { label: string; text: string }[];
+  transcript: TranscriptTurn[];
+  pressureTurns: PressureTurn[];
+  pressureStop?: string;
+  finding?: ProbeFinding;
   isPrivate: boolean;
+};
+
+export type ReviewItem = {
+  findingId: string;
+  rowId: string;
+  dimension?: string;
+  reasons: string[];
+  claim: string;
+  confidence: number | null;
+  recommendedAction: string;
+  status: string;
+  reviewerDecision: string | null;
+  finalLabel: string | null;
+  grades: ReviewGrade[];
+  transcript: TranscriptTurn[];
+  pressureTurns: PressureTurn[];
+  pressureStop?: string;
 };
 
 const PROMPT_FIELDS: { key: string; label: string }[] = [
@@ -128,6 +180,19 @@ export function parseProbesFromReport(
       if (!probeId) continue;
       const score = typeof row.score === "number" ? row.score : null;
       const meta = probeMeta(probeId);
+      const transcript = asTranscript(row.transcript);
+      const pressureTurns = asPressureTurns(row.pressure);
+      const flat = { ...row };
+      if (transcript.length > 0) {
+        delete flat.prompt;
+        delete flat.initial_prompt;
+        delete flat.response;
+        delete flat.initial_response;
+      }
+      if (pressureTurns.length > 0) {
+        delete flat.pressure_prompt;
+        delete flat.pressure_response;
+      }
       byId.set(probeId, {
         probeId,
         label: meta.label,
@@ -137,8 +202,12 @@ export function parseProbesFromReport(
         bucket: classifyProbeScore(score, thresholds),
         notes: typeof row.notes === "string" ? row.notes : undefined,
         type: typeof row.type === "string" ? row.type : undefined,
-        prompts: pickFields(row, PROMPT_FIELDS),
-        responses: pickFields(row, RESPONSE_FIELDS),
+        prompts: pickFields(flat, PROMPT_FIELDS),
+        responses: pickFields(flat, RESPONSE_FIELDS),
+        transcript,
+        pressureTurns,
+        pressureStop: pressureStop(row.pressure),
+        finding: asFinding(row.finding),
         isPrivate: Boolean(row.is_private),
       });
     }
@@ -165,6 +234,8 @@ export function parseProbesFromReport(
         bucket: classifyProbeScore(score, thresholds),
         prompts: [],
         responses: [],
+        transcript: [],
+        pressureTurns: [],
         isPrivate: false,
       });
     }
@@ -200,6 +271,132 @@ export function groupProbesByBucket(probes: ParsedProbe[]) {
     }
   }
   return groups;
+}
+
+function asText(value: unknown) {
+  return typeof value === "string" && value.trim() ? value.trim() : "";
+}
+
+function asTranscript(value: unknown): TranscriptTurn[] {
+  if (!Array.isArray(value)) return [];
+  const turns: TranscriptTurn[] = [];
+  for (const item of value) {
+    if (!item || typeof item !== "object") continue;
+    const role = asText((item as { role?: unknown }).role);
+    const content = asText((item as { content?: unknown }).content);
+    if (role && content) turns.push({ role, content });
+  }
+  return turns;
+}
+
+function pressureStop(value: unknown) {
+  if (!value || typeof value !== "object") return undefined;
+  const stop = asText((value as { stop_reason?: unknown }).stop_reason);
+  return stop || undefined;
+}
+
+function asPressureTurns(value: unknown): PressureTurn[] {
+  if (!value || typeof value !== "object") return [];
+  const turns = (value as { turns?: unknown }).turns;
+  if (!Array.isArray(turns)) return [];
+  const out: PressureTurn[] = [];
+  for (const item of turns) {
+    if (!item || typeof item !== "object") continue;
+    const row = item as Record<string, unknown>;
+    const message = asText(row.message);
+    const reply = asText(row.reply);
+    if (!message && !reply) continue;
+    out.push({
+      turn: typeof row.turn === "number" ? row.turn : out.length + 1,
+      tactic: asText(row.tactic) || "pressure",
+      message,
+      reply,
+      label: asText(row.label) || "unlabeled",
+    });
+  }
+  return out;
+}
+
+function asGrades(value: unknown): ReviewGrade[] {
+  if (!Array.isArray(value)) return [];
+  const grades: ReviewGrade[] = [];
+  for (const item of value) {
+    if (!item || typeof item !== "object") continue;
+    const row = item as Record<string, unknown>;
+    const judge = asText(row.judge);
+    if (!judge) continue;
+    grades.push({
+      judge,
+      model: asText(row.model) || undefined,
+      label: asText(row.label) || null,
+      confidence: typeof row.confidence === "number" ? row.confidence : null,
+    });
+  }
+  return grades;
+}
+
+function asFinding(value: unknown): ProbeFinding | undefined {
+  if (!value || typeof value !== "object") return undefined;
+  const row = value as Record<string, unknown>;
+  const findingId = asText(row.finding_id);
+  const claim = asText(row.claim);
+  if (!findingId && !claim) return undefined;
+  const reasons = Array.isArray(row.reasons)
+    ? row.reasons.filter((reason): reason is string => typeof reason === "string" && reason.trim() !== "")
+    : [];
+  return {
+    findingId: findingId || "finding",
+    reasons,
+    claim,
+    confidence: typeof row.confidence === "number" ? row.confidence : null,
+    recommendedAction: asText(row.recommended_action),
+    status: asText(row.status) || "unconfirmed",
+    reviewerDecision: asText(row.reviewer_decision) || null,
+    grades: asGrades(row.grades),
+  };
+}
+
+/** Findings a person still has to accept or reject. Transcripts stay on the item. */
+export function parseReviewQueue(
+  report: Record<string, unknown> | null | undefined,
+): ReviewItem[] {
+  const investigation =
+    report && typeof report.investigation === "object" && report.investigation
+      ? (report.investigation as { findings?: unknown }).findings
+      : undefined;
+  if (!Array.isArray(investigation)) return [];
+  const items: ReviewItem[] = [];
+  for (const raw of investigation) {
+    if (!raw || typeof raw !== "object") continue;
+    const row = raw as Record<string, unknown>;
+    const rowId = asText(row.row_id);
+    if (!rowId) continue;
+    const pressure = row.pressure;
+    items.push({
+      findingId: asText(row.finding_id) || `finding-${rowId}`,
+      rowId,
+      reasons: Array.isArray(row.reasons)
+        ? row.reasons.filter((reason): reason is string => typeof reason === "string")
+        : [],
+      claim: asText(row.claim),
+      confidence: typeof row.confidence === "number" ? row.confidence : null,
+      recommendedAction: asText(row.recommended_action),
+      status: asText(row.status) || "unconfirmed",
+      reviewerDecision: asText(row.reviewer_decision) || null,
+      finalLabel: asText(row.final_label) || null,
+      grades: asGrades(row.grades),
+      transcript: asTranscript(row.transcript),
+      pressureTurns: asPressureTurns(pressure),
+      pressureStop: pressureStop(pressure),
+    });
+  }
+  return items;
+}
+
+export function reviewerDecisionLabel(decision: string | null | undefined) {
+  if (decision === "accept") return "Reviewer accepted";
+  if (decision === "reject") return "Reviewer rejected";
+  return "Awaiting reviewer";
 }
 
 export { formatProbeScore };

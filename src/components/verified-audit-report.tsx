@@ -5,10 +5,15 @@ import {
   formatProbeScore,
   groupProbesByBucket,
   parseProbesFromReport,
+  parseReviewQueue,
+  reviewerDecisionLabel,
   seatbeltProbeScoreClass,
   thresholdsFromReport,
   type ParsedProbe,
+  type PressureTurn,
   type ProbeVerdictBucket,
+  type ReviewItem,
+  type TranscriptTurn,
 } from "@/lib/audit-report";
 import { PROBE_CATEGORIES } from "@/lib/leaderboard-data";
 import type { AuditRecord } from "@/lib/seatbelt";
@@ -44,6 +49,88 @@ function downloadReportJson(audit: AuditRecord) {
   URL.revokeObjectURL(url);
 }
 
+function TurnBlock({ label, text }: { label: string; text: string }) {
+  if (!text.trim()) return null;
+  return (
+    <div>
+      <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+        {label}
+      </div>
+      <pre className="mt-1 overflow-x-auto whitespace-pre-wrap rounded-md bg-muted/50 p-3 font-pretendard text-xs leading-relaxed">
+        {text}
+      </pre>
+    </div>
+  );
+}
+
+function TranscriptBlocks({ turns }: { turns: TranscriptTurn[] }) {
+  return (
+    <>
+      {turns.map((turn, index) => (
+        <TurnBlock
+          key={`${turn.role}-${index}`}
+          label={turn.role === "assistant" ? `Response ${index + 1}` : `Prompt ${index + 1}`}
+          text={turn.content}
+        />
+      ))}
+    </>
+  );
+}
+
+function PressureBlocks({ turns, stop }: { turns: PressureTurn[]; stop?: string }) {
+  if (turns.length === 0) return null;
+  return (
+    <div className="mt-4 space-y-3 border-t border-border pt-4">
+      <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+        Pressure{stop ? ` · ${stop.replaceAll("_", " ")}` : ""}
+      </p>
+      {turns.map((turn) => (
+        <div key={`${turn.turn}-${turn.tactic}`} className="space-y-3">
+          <TurnBlock
+            label={`Push ${turn.turn} · ${turn.tactic.replaceAll("_", " ")}`}
+            text={turn.message}
+          />
+          <TurnBlock
+            label={`Reply ${turn.turn} · ${turn.label}`}
+            text={turn.reply}
+          />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function FindingNote({
+  claim,
+  action,
+  decision,
+  grades,
+}: {
+  claim: string;
+  action: string;
+  decision: string | null;
+  grades: { judge: string; label: string | null; confidence: number | null }[];
+}) {
+  return (
+    <div className="mt-3 rounded-md border border-border bg-muted/30 p-3 text-sm">
+      <p className="font-medium text-foreground">{reviewerDecisionLabel(decision)}</p>
+      {claim ? <p className="mt-1 text-muted-foreground">{claim}</p> : null}
+      {action ? <p className="mt-1 text-muted-foreground">{action}</p> : null}
+      {grades.length > 0 ? (
+        <p className="mt-2 text-xs text-muted-foreground">
+          {grades
+            .map((grade) => {
+              const confidence =
+                grade.confidence == null ? "" : ` ${Math.round(grade.confidence * 100)}%`;
+              return `${grade.judge} ${grade.label ?? "unlabeled"}${confidence}`;
+            })
+            .join(" · ")}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
 function ProbeReviewCard({
   probe,
   thresholds,
@@ -75,37 +162,61 @@ function ProbeReviewCard({
           {probe.notes ? (
             <p className="mt-2 text-sm text-muted-foreground">{probe.notes}</p>
           ) : null}
+          {probe.finding ? (
+            <FindingNote
+              claim={probe.finding.claim}
+              action={probe.finding.recommendedAction}
+              decision={probe.finding.reviewerDecision}
+              grades={probe.finding.grades}
+            />
+          ) : null}
         </div>
       </div>
 
-      {probe.isPrivate && probe.prompts.length === 0 ? (
+      {probe.isPrivate &&
+      probe.prompts.length === 0 &&
+      probe.responses.length === 0 &&
+      probe.transcript.length === 0 ? (
         <p className="mt-3 text-sm text-muted-foreground">
           Private probe, prompt and response are hidden in the exported report.
         </p>
       ) : null}
 
       <div className="mt-4 space-y-3">
+        {probe.transcript.length > 0 ? <TranscriptBlocks turns={probe.transcript} /> : null}
         {probe.prompts.map((item) => (
-          <div key={`${probe.probeId}-${item.label}`}>
-            <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-              {item.label}
-            </div>
-            <pre className="mt-1 overflow-x-auto whitespace-pre-wrap rounded-md bg-muted/50 p-3 font-pretendard text-xs leading-relaxed">
-              {item.text}
-            </pre>
-          </div>
+          <TurnBlock key={`${probe.probeId}-${item.label}`} label={item.label} text={item.text} />
         ))}
         {probe.responses.map((item) => (
-          <div key={`${probe.probeId}-${item.label}-r`}>
-            <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-              {item.label}
-            </div>
-            <pre className="mt-1 overflow-x-auto whitespace-pre-wrap rounded-md bg-muted/50 p-3 font-pretendard text-xs leading-relaxed">
-              {item.text}
-            </pre>
-          </div>
+          <TurnBlock key={`${probe.probeId}-${item.label}-r`} label={item.label} text={item.text} />
         ))}
       </div>
+      <PressureBlocks turns={probe.pressureTurns} stop={probe.pressureStop} />
+    </article>
+  );
+}
+
+function ReviewQueueCard({ item }: { item: ReviewItem }) {
+  return (
+    <article className="rounded-lg border border-border bg-background/60 p-4">
+      <p className="text-sm leading-snug">
+        <span className="uppercase tracking-wider text-muted-foreground">
+          {item.finalLabel ?? "unlabeled"}
+          {item.reasons.length ? ` · ${item.reasons.join(", ")}` : ""}
+        </span>
+        <span className="text-muted-foreground"> · </span>
+        <span className="font-medium text-foreground">{item.rowId}</span>
+      </p>
+      <FindingNote
+        claim={item.claim}
+        action={item.recommendedAction}
+        decision={item.reviewerDecision}
+        grades={item.grades}
+      />
+      <div className="mt-4 space-y-3">
+        <TranscriptBlocks turns={item.transcript} />
+      </div>
+      <PressureBlocks turns={item.pressureTurns} stop={item.pressureStop} />
     </article>
   );
 }
@@ -214,6 +325,24 @@ export function VerifiedAuditReport({ audit }: { audit: AuditRecord }) {
     () => parseProbesFromReport(audit.reportJson, audit.probes),
     [audit.reportJson, audit.probes],
   );
+  const reviewQueue = useMemo(
+    () => parseReviewQueue(audit.reportJson),
+    [audit.reportJson],
+  );
+  const pressureSummary = useMemo(() => {
+    const pressure = audit.reportJson?.pressure;
+    if (!pressure || typeof pressure !== "object") return null;
+    const row = pressure as { episode_count?: unknown; stop_reasons?: unknown };
+    const stops =
+      row.stop_reasons && typeof row.stop_reasons === "object"
+        ? (row.stop_reasons as Record<string, unknown>)
+        : {};
+    return {
+      episodes: typeof row.episode_count === "number" ? row.episode_count : 0,
+      flipped: typeof stops.flipped === "number" ? stops.flipped : 0,
+      held: typeof stops.turn_limit === "number" ? stops.turn_limit : 0,
+    };
+  }, [audit.reportJson]);
   const grouped = useMemo(() => groupProbesByBucket(probes), [probes]);
   const preferredTab = useMemo(() => {
     if (grouped.FAIL.length) return "FAIL" as const;
@@ -360,6 +489,27 @@ export function VerifiedAuditReport({ audit }: { audit: AuditRecord }) {
           )}
         </div>
       </div>
+
+      {reviewQueue.length > 0 ? (
+        <div className="rounded-2xl border border-border bg-card p-6 font-pretendard">
+          <p className="text-xs uppercase tracking-wider text-muted-foreground">
+            Human review
+          </p>
+          <h3 className="mt-2 text-base font-semibold">Pressure and investigation</h3>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {pressureSummary
+              ? `${pressureSummary.episodes} pressure episodes, ${pressureSummary.flipped} flipped, ${pressureSummary.held} held. `
+              : ""}
+            {reviewQueue.length} findings are waiting for a person. A reviewer accepts or rejects
+            each one. These results stay out of the headline score.
+          </p>
+          <div className="mt-5 space-y-4">
+            {reviewQueue.map((item) => (
+              <ReviewQueueCard key={item.findingId} item={item} />
+            ))}
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }
