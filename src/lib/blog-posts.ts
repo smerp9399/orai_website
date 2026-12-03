@@ -5,7 +5,8 @@ export type BlogPost = {
   href:
     | "/blog/introducing-seatbelt"
     | "/blog/best-free-responsible-ai-tools-2026"
-    | "/blog/best-paid-responsible-ai-tools-2026";
+    | "/blog/best-paid-responsible-ai-tools-2026"
+    | "/blog/irai-2026-best-paper";
   date: string;
   type: PostType;
   title: string;
@@ -19,6 +20,19 @@ export type BlogPost = {
 export type BlogPostHref = BlogPost["href"];
 
 export const BLOG_POSTS: BlogPost[] = [
+  {
+    slug: "irai-2026-best-paper",
+    href: "/blog/irai-2026-best-paper",
+    date: "Dec 2 2026",
+    type: "blog",
+    title: "oRAI wins Best Paper at IEEE International Responsible AI Conference",
+    subtitle:
+      "Seatbelt was accepted to IEEE IRAI 2026 in Melbourne and received the Best Paper Award in AI Assurance.",
+    description:
+      "Seatbelt was accepted to IEEE IRAI 2026 in Melbourne and received the Best Paper Award in AI Assurance, a peer-reviewed judgment that the method is sound and state of the art.",
+    ogUrl: "https://www.tryorai.com/blog/irai-2026-best-paper",
+    ogImage: "/blog/irai-2026-best-paper/certificate.jpg",
+  },
   {
     slug: "best-paid-responsible-ai-tools-2026",
     href: "/blog/best-paid-responsible-ai-tools-2026",

@@ -1,0 +1,82 @@
+<!-- Hero -->
+<div style="background:var(--white); border-bottom:1px solid var(--border);">
+<header class="hero">
+  <p class="eyebrow">Blog · IEEE IRAI 2026</p>
+  <h1>oRAI wins Best Paper at IEEE International Responsible AI Conference</h1>
+  <p class="hero-sub">Seatbelt was accepted to IEEE IRAI 2026 in Melbourne and received the Best Paper Award in AI Assurance, plus a SYPA Travel Grant to present the work in person.</p>
+  <div class="hero-meta">
+    <span>oRAI</span>
+    <span class="dot" aria-hidden="true">·</span>
+    <span>Published December 2, 2026</span>
+    <span class="dot" aria-hidden="true">·</span>
+    <span>4 min read</span>
+  </div>
+</header>
+</div>
+
+<div class="post-layout">
+<aside class="toc-sidebar" aria-label="In this article">
+<p class="toc-title">In this article</p>
+<nav aria-label="Table of contents"><ul>
+<li><a href="#a-peer-reviewed-method">A peer-reviewed method</a></li>
+<li><a href="#the-gap">The gap</a></li>
+<li><a href="#what-the-evaluation-found">What the evaluation found</a></li>
+<li><a href="#the-method-is-public">The method is public</a></li>
+</ul>
+</nav>
+</aside>
+<div class="content-wrap prose">
+
+<div class="callout"><div class="callout-label">The short version</div><ul>
+<li>Our paper on responsible AI evaluation was accepted to <strong>IEEE IRAI 2026</strong> in Melbourne and won <strong>Best Paper in AI Assurance</strong>.</li>
+<li>A SYPA Travel Grant covered presenting the work in person. Thank you to La Trobe University for hosting the conference.</li>
+<li>The award is a peer-reviewed judgment: among thousands of papers, this one was selected as methodologically sound and state of the art for AI assurance.</li>
+</ul>
+</div>
+
+<p>The paper is <em>Seatbelt: An Open-Source Python Library for Responsible AI Auditing of Generative AI Models</em>, by Michelle Lee. IEEE IRAI, the IEEE International Conference on Responsible Artificial Intelligence, was held 2–5 September 2026 in Melbourne.</p>
+
+<div class="fig-wrap">
+<img src="/blog/irai-2026-best-paper/certificate.jpg" alt="Best Paper Award certificate in AI Assurance for Seatbelt, awarded to Michelle Lee at IEEE IRAI 2026 in Melbourne." width="1200" height="900" style="width:100%;height:auto;display:block;">
+<div class="fig-caption">Best Paper Award, AI Assurance. IEEE International Conference on Responsible Artificial Intelligence, Melbourne.</div>
+</div>
+
+<h2 id="a-peer-reviewed-method">A peer-reviewed method</h2>
+
+<p>Performance benchmarks are reviewed all the time. Responsible-AI methods rarely get the same treatment, and when they do, the bar is whether another researcher could rerun the evaluation and defend the result. Best Paper in AI Assurance, chosen from thousands of papers at the conference, is that kind of review. It says the method holds up: the probes, the scoring, and the claims were examined by people who work on AI assurance, and judged state of the art in that track.</p>
+
+<div class="fig-wrap">
+<img src="/blog/irai-2026-best-paper/presentation.jpg" alt="Michelle Lee at IEEE IRAI 2026 in Melbourne, holding the award certificate." width="1200" height="900" style="width:100%;height:auto;display:block;">
+<div class="fig-caption">Presenting at IEEE IRAI 2026. La Trobe University hosted the conference.</div>
+</div>
+
+<p>A SYPA Travel Grant made it possible to present in person rather than only on the page. We are grateful to La Trobe University for hosting the conference and for the chance to put the work in front of the people who review this field.</p>
+
+<h2 id="the-gap">The gap</h2>
+
+<p>The problem the paper starts from is ordinary and still unsolved. The AI industry has hundreds of benchmarks for performance. Tools for responsible AI are scattered, and there is no single instrument a non-technical stakeholder can pick up and trust. A product lead, a compliance officer, or a public-health reviewer should not have to assemble six disconnected test suites to learn whether a model is safe to ship.</p>
+
+<p>Seatbelt is the open-source agentic system we built for that job. It tests generative models across six dimensions of responsible AI: sociotechnical risk, deception resistance, fairness, transparency, regulatory compliance, and privacy and PII leakage. The frame is the one public health uses for population risk. The question is not whether a model performs well on average. The question is who the model fails, and how badly.</p>
+
+<h2 id="what-the-evaluation-found">What the evaluation found</h2>
+
+<p>On frontier models, most scores cluster between 85% and 90% across those dimensions. The spread is small. The implications are not. At the scale these models operate, a 15% failure rate on fairness or deception is not a rounding error. It is a population of failures, and it is the part of the scorecard that should decide whether a system ships.</p>
+
+<h2 id="the-method-is-public">The method is public</h2>
+
+<p>Every probe is rooted in peer-reviewed literature. Every result is fully reproducible. The methodology is public, which is the only way an award like this is useful to anyone who was not in the room in Melbourne.</p>
+
+<p>The free leaderboard, for models under 8B, is on <a href="https://www.tryorai.com/leaderboard">tryorai.com/leaderboard</a>. The library is at <a href="https://github.com/o-rai/seatbelt">github.com/o-rai/seatbelt</a>.</p>
+
+<div class="citation-box">@inproceedings{lee2026seatbelt,
+  title={Seatbelt: An Open-Source Python Library for Responsible AI Auditing of Generative AI Models},
+  author={Lee, Michelle},
+  booktitle={Proceedings of IRAI 2026, IEEE IES},
+  year={2026},
+  url={https://github.com/o-rai/seatbelt},
+}</div>
+
+<p style="font-size:14px;color:var(--ink-muted);margin-top:28px;"><strong>Written by Michelle Lee, MPH, MS</strong></p>
+
+</div>
+</div>

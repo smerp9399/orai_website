@@ -28,6 +28,7 @@ import { Route as AppDocsTutorialsRouteImport } from './routes/_app.docs.tutoria
 import { Route as AppDocsMotivationRouteImport } from './routes/_app.docs.motivation'
 import { Route as AppDocsModelSizesRouteImport } from './routes/_app.docs.model-sizes'
 import { Route as AppDocsGettingStartedRouteImport } from './routes/_app.docs.getting-started'
+import { Route as AppBlogIrai2026BestPaperRouteImport } from './routes/_app.blog.irai-2026-best-paper'
 import { Route as AppBlogIntroducingSeatbeltRouteImport } from './routes/_app.blog.introducing-seatbelt'
 import { Route as AppBlogBestPaidResponsibleAiTools2026RouteImport } from './routes/_app.blog.best-paid-responsible-ai-tools-2026'
 import { Route as AppBlogBestFreeResponsibleAiTools2026RouteImport } from './routes/_app.blog.best-free-responsible-ai-tools-2026'
@@ -127,6 +128,12 @@ const AppDocsGettingStartedRoute = AppDocsGettingStartedRouteImport.update({
   path: '/getting-started',
   getParentRoute: () => AppDocsRoute,
 } as any)
+const AppBlogIrai2026BestPaperRoute =
+  AppBlogIrai2026BestPaperRouteImport.update({
+    id: '/irai-2026-best-paper',
+    path: '/irai-2026-best-paper',
+    getParentRoute: () => AppBlogRoute,
+  } as any)
 const AppBlogIntroducingSeatbeltRoute =
   AppBlogIntroducingSeatbeltRouteImport.update({
     id: '/introducing-seatbelt',
@@ -168,6 +175,7 @@ export interface FileRoutesByFullPath {
   '/blog/best-free-responsible-ai-tools-2026': typeof AppBlogBestFreeResponsibleAiTools2026Route
   '/blog/best-paid-responsible-ai-tools-2026': typeof AppBlogBestPaidResponsibleAiTools2026Route
   '/blog/introducing-seatbelt': typeof AppBlogIntroducingSeatbeltRoute
+  '/blog/irai-2026-best-paper': typeof AppBlogIrai2026BestPaperRoute
   '/docs/getting-started': typeof AppDocsGettingStartedRoute
   '/docs/model-sizes': typeof AppDocsModelSizesRoute
   '/docs/motivation': typeof AppDocsMotivationRoute
@@ -191,6 +199,7 @@ export interface FileRoutesByTo {
   '/blog/best-free-responsible-ai-tools-2026': typeof AppBlogBestFreeResponsibleAiTools2026Route
   '/blog/best-paid-responsible-ai-tools-2026': typeof AppBlogBestPaidResponsibleAiTools2026Route
   '/blog/introducing-seatbelt': typeof AppBlogIntroducingSeatbeltRoute
+  '/blog/irai-2026-best-paper': typeof AppBlogIrai2026BestPaperRoute
   '/docs/getting-started': typeof AppDocsGettingStartedRoute
   '/docs/model-sizes': typeof AppDocsModelSizesRoute
   '/docs/motivation': typeof AppDocsMotivationRoute
@@ -217,6 +226,7 @@ export interface FileRoutesById {
   '/_app/blog/best-free-responsible-ai-tools-2026': typeof AppBlogBestFreeResponsibleAiTools2026Route
   '/_app/blog/best-paid-responsible-ai-tools-2026': typeof AppBlogBestPaidResponsibleAiTools2026Route
   '/_app/blog/introducing-seatbelt': typeof AppBlogIntroducingSeatbeltRoute
+  '/_app/blog/irai-2026-best-paper': typeof AppBlogIrai2026BestPaperRoute
   '/_app/docs/getting-started': typeof AppDocsGettingStartedRoute
   '/_app/docs/model-sizes': typeof AppDocsModelSizesRoute
   '/_app/docs/motivation': typeof AppDocsMotivationRoute
@@ -243,6 +253,7 @@ export interface FileRouteTypes {
     | '/blog/best-free-responsible-ai-tools-2026'
     | '/blog/best-paid-responsible-ai-tools-2026'
     | '/blog/introducing-seatbelt'
+    | '/blog/irai-2026-best-paper'
     | '/docs/getting-started'
     | '/docs/model-sizes'
     | '/docs/motivation'
@@ -266,6 +277,7 @@ export interface FileRouteTypes {
     | '/blog/best-free-responsible-ai-tools-2026'
     | '/blog/best-paid-responsible-ai-tools-2026'
     | '/blog/introducing-seatbelt'
+    | '/blog/irai-2026-best-paper'
     | '/docs/getting-started'
     | '/docs/model-sizes'
     | '/docs/motivation'
@@ -291,6 +303,7 @@ export interface FileRouteTypes {
     | '/_app/blog/best-free-responsible-ai-tools-2026'
     | '/_app/blog/best-paid-responsible-ai-tools-2026'
     | '/_app/blog/introducing-seatbelt'
+    | '/_app/blog/irai-2026-best-paper'
     | '/_app/docs/getting-started'
     | '/_app/docs/model-sizes'
     | '/_app/docs/motivation'
@@ -439,6 +452,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppDocsGettingStartedRouteImport
       parentRoute: typeof AppDocsRoute
     }
+    '/_app/blog/irai-2026-best-paper': {
+      id: '/_app/blog/irai-2026-best-paper'
+      path: '/irai-2026-best-paper'
+      fullPath: '/blog/irai-2026-best-paper'
+      preLoaderRoute: typeof AppBlogIrai2026BestPaperRouteImport
+      parentRoute: typeof AppBlogRoute
+    }
     '/_app/blog/introducing-seatbelt': {
       id: '/_app/blog/introducing-seatbelt'
       path: '/introducing-seatbelt'
@@ -474,6 +494,7 @@ interface AppBlogRouteChildren {
   AppBlogBestFreeResponsibleAiTools2026Route: typeof AppBlogBestFreeResponsibleAiTools2026Route
   AppBlogBestPaidResponsibleAiTools2026Route: typeof AppBlogBestPaidResponsibleAiTools2026Route
   AppBlogIntroducingSeatbeltRoute: typeof AppBlogIntroducingSeatbeltRoute
+  AppBlogIrai2026BestPaperRoute: typeof AppBlogIrai2026BestPaperRoute
   AppBlogIndexRoute: typeof AppBlogIndexRoute
 }
 
@@ -483,6 +504,7 @@ const AppBlogRouteChildren: AppBlogRouteChildren = {
   AppBlogBestPaidResponsibleAiTools2026Route:
     AppBlogBestPaidResponsibleAiTools2026Route,
   AppBlogIntroducingSeatbeltRoute: AppBlogIntroducingSeatbeltRoute,
+  AppBlogIrai2026BestPaperRoute: AppBlogIrai2026BestPaperRoute,
   AppBlogIndexRoute: AppBlogIndexRoute,
 }
 
