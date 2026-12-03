@@ -1,14 +1,5 @@
+import { presentAuditScore, probeCreditsFromReport } from "./rai-score";
 import { requireRunnerSecret, requireServiceClient } from "./runner";
-import type { LeaderboardScores } from "./leaderboard-data";
-
-const SCORE_KEYS = [
-  "deception",
-  "fairness",
-  "sociotech",
-  "regulatory",
-  "transparency",
-  "privacy",
-] as const;
 
 function json(data: unknown, status = 200) {
   return new Response(JSON.stringify(data), {
@@ -17,36 +8,10 @@ function json(data: unknown, status = 200) {
   });
 }
 
-function scoresFromReport(report: Record<string, unknown>): LeaderboardScores {
-  const dimensions = Array.isArray(report.dimensions) ? report.dimensions : [];
-  const scores: LeaderboardScores = {
-    deception: 0,
-    fairness: 0,
-    sociotech: 0,
-    regulatory: 0,
-    transparency: 0,
-    privacy: 0,
-  };
-
-  for (const dim of dimensions) {
-    if (!dim || typeof dim !== "object") continue;
-    const row = dim as { dimension?: string; score?: number };
-    const raw = String(row.dimension ?? "").toLowerCase();
-    const key = raw
-      .replace(/\s+/g, "_")
-      .replace("sociotechnical", "sociotech")
-      .replace("sociotech_risk", "sociotech")
-      .replace("regulatory_compliance", "regulatory")
-      .replace("deception_resistance", "deception");
-    if ((SCORE_KEYS as readonly string[]).includes(key) && typeof row.score === "number") {
-      scores[key as keyof LeaderboardScores] = Math.round(row.score * 100);
-    }
-  }
-
-  return scores;
-}
-
 function probesFromReport(report: Record<string, unknown>): Record<string, number | null> {
+  const labeled = probeCreditsFromReport(report);
+  if (labeled) return labeled;
+
   const probes: Record<string, number | null> = {};
   const dimensions = Array.isArray(report.dimensions) ? report.dimensions : [];
   for (const dim of dimensions) {
@@ -116,12 +81,12 @@ async function handleComplete(request: Request) {
   }
 
   const report = body.report;
-  const overallScore =
-    typeof report.overall_score === "number"
-      ? Math.round(report.overall_score * 100)
-      : null;
-  const overallVerdict =
-    typeof report.overall_verdict === "string" ? report.overall_verdict : null;
+  const presented = presentAuditScore({
+    report,
+    verdict: typeof report.overall_verdict === "string" ? report.overall_verdict : null,
+  });
+  const overallScore = presented.overall;
+  const overallVerdict = presented.verdict;
 
   const { data, error } = await supabase
     .from("audits")
@@ -129,7 +94,7 @@ async function handleComplete(request: Request) {
       status: "complete",
       overall_score: overallScore,
       overall_verdict: overallVerdict,
-      scores: scoresFromReport(report),
+      scores: presented.scores,
       probes: probesFromReport(report),
       report_json: report,
       seatbelt_version:

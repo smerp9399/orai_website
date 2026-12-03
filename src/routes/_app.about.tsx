@@ -15,7 +15,7 @@ function About() {
     <div className="mx-auto max-w-3xl px-6 py-20">
       <p className="font-mono text-xs uppercase tracking-wider text-muted-foreground">About</p>
       <h1 className="mt-3 text-4xl font-bold tracking-tight md:text-5xl">
-        Making responsible AI ordinary.
+        oRAI: Open Responsible AI. Making responsible AI ordinary.
       </h1>
       <blockquote className="team-quote font-pretendard mt-8">
         <p>
@@ -32,7 +32,7 @@ function About() {
       </blockquote>
       <div className="font-pretendard mt-8 space-y-5 text-lg leading-relaxed text-muted-foreground">
         <p>
-          ORAI is an independent lab that builds public tools for responsible AI. We started with a
+          oRAI is an independent lab that builds public tools for responsible AI. We started with a
           simple observation: AI models are benchmarked on performance constantly. Almost nobody was
           testing what those models actually do to people. Who do they quietly fail? Whose voice
           can&apos;t they hear?
@@ -48,6 +48,21 @@ function About() {
           versioned.
         </p>
       </div>
+
+      <section className="mt-14">
+        <p className="font-mono text-xs uppercase tracking-wider text-muted-foreground">Team</p>
+        <ul className="mt-6 divide-y divide-border border-y border-border">
+          {[
+            { name: "Michelle Lee, MPH, MS", role: "Founding Engineer" },
+            { name: "Jiwon Bae, MS", role: "Contributor" },
+          ].map((person) => (
+            <li key={person.name} className="flex flex-wrap items-baseline justify-between gap-2 py-4">
+              <span className="font-pretendard text-lg text-foreground">{person.name}</span>
+              <span className="font-pretendard text-sm italic text-muted-foreground">{person.role}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
     </div>
   );
 }

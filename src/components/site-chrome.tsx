@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link, useRouteContext, useRouterState } from "@tanstack/react-router";
-import { Github, Shield } from "lucide-react";
+import { Github } from "lucide-react";
 
 import { getGitHubStars } from "@/lib/api/github.functions";
 import { GITHUB_REPO_URL } from "@/lib/github";
@@ -45,11 +45,8 @@ export function SiteHeader() {
   return (
     <header className="sticky top-0 z-40 bg-background/80 backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-6">
-        <Link to="/" className="flex items-center gap-2">
-          <div className="flex h-8 w-8 items-center justify-center rounded-md bg-foreground text-background">
-            <Shield className="h-4 w-4" strokeWidth={2.5} />
-          </div>
-          <span className="text-lg font-bold tracking-tight">ORAI</span>
+        <Link to="/" className="text-lg font-bold tracking-tight">
+          oRAI
         </Link>
 
         <nav className="hidden items-center gap-7 text-sm font-medium text-muted-foreground md:flex">
@@ -139,15 +136,10 @@ export function SiteFooter() {
     <footer className="border-t border-border">
       <div className="mx-auto grid max-w-7xl grid-cols-2 gap-10 px-6 py-14 md:grid-cols-5">
         <div className="col-span-2">
-          <div className="flex items-center gap-2">
-            <div className="flex h-7 w-7 items-center justify-center rounded-md bg-foreground text-background">
-              <Shield className="h-3.5 w-3.5" strokeWidth={2.5} />
-            </div>
-            <span className="font-bold tracking-tight">ORAI</span>
-          </div>
+          <span className="font-bold tracking-tight">oRAI</span>
           <p className="mt-4 max-w-sm font-pretendard text-sm text-muted-foreground">
-            Independent audits for responsible AI. We score models on deception, fairness,
-            sociotechnical risk, regulatory, transparency, and privacy, so you don&apos;t have to
+            Independent audits for responsible AI. We score models on deception, sociotech bias,
+            regulatory compliance, transparency, privacy, and safety, so you don&apos;t have to
             take anyone&apos;s word for it.
           </p>
         </div>

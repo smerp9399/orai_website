@@ -12,6 +12,7 @@ import { TypewriterText } from "@/components/typewriter-text";
 
 import profilePhoto from "@/assets/profile.png";
 import { CONTACT_MAILTO } from "@/lib/contact";
+import { SITE_OG_IMAGE } from "@/lib/seatbelt";
 import { listVerifiedLeaderboard } from "@/lib/api/audit.functions";
 import { auditToLeaderboardEntry, type LeaderboardEntry } from "@/lib/leaderboard-data";
 
@@ -33,13 +34,16 @@ export const Route = createFileRoute("/_app/")({
       {
         name: "description",
         content:
-          "Independent, reproducible AI audits across deception, fairness, sociotechnical risk, regulatory, transparency, and privacy.",
+          "Independent responsible-AI audits across deception, sociotech bias, regulatory compliance, transparency, privacy, and safety.",
       },
       { property: "og:title", content: "ORAI, Responsible AI audits" },
       {
         property: "og:description",
         content: "Signed scorecards your users, customers, and regulators can verify.",
       },
+      { property: "og:image", content: SITE_OG_IMAGE },
+      { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:image", content: SITE_OG_IMAGE },
     ],
   }),
   component: Home,
@@ -119,8 +123,10 @@ function Home() {
               Six dimensions. Tested for people.
             </h2>
             <p className="mt-4 max-w-2xl font-pretendard text-muted-foreground">
-              We test your AI models for the things benchmarks miss: disparate impact, sociotechnical risk, adversarial failures, data leakage, and documentation gaps. Every score is
-              reproducible, signed, and tied to a published methodology.
+              A pass counts as full credit, a warn as half, and a fail as none. Each dimension is
+              the average of its probes. The headline score is the average of the six dimensions.
+              90% or higher passes. From 67% up to 90% is a warning. Rows still under review stay
+              out of the average. Every score is reproducible and tied to a published methodology.
             </p>
           </div>
 
@@ -226,13 +232,9 @@ function Home() {
 
             <div className="flex h-full flex-col rounded-xl border border-border bg-white p-6 md:p-8">
               <h3 className="font-display text-sm uppercase tracking-wide">Enterprise</h3>
-              <p className="mt-2 font-pretendard text-3xl font-bold tracking-tight">
-                $1,500~
-                <span className="ml-1 text-base font-normal text-muted-foreground">/ report</span>
-              </p>
               <p className="mt-4 font-pretendard text-sm leading-relaxed text-muted-foreground">
-                Reduce regulatory risks with responsible AI reports. More security and support
-                options.
+                A signed responsible-AI report for organizations preparing to ship, with regulatory
+                presets for the EU AI Act, NYC Local Law 144, and more.
               </p>
               <ul className="mt-5 space-y-2 font-pretendard text-sm text-muted-foreground">
                 {[

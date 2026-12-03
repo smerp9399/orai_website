@@ -116,17 +116,15 @@ print(report.summary())`}
 
       <DocH2>ORAI Enterprise for large models</DocH2>
       <DocP>
-        For a verified ORAI report or scorecard on a model greater than 7B, use Enterprise (from
-        $1,500~ per report). ORAI runs Seatbelt on the trusted runner so the result can be signed
-        and, when public, eligible for the leaderboard.
+        ORAI runs Seatbelt on the trusted runner so the result can be signed and, when public,
+        eligible for the leaderboard.
       </DocP>
       <DocP>
-        If you want to add your own model (greater than 7B) to the leaderboard but do not need an
-        Enterprise plan,{" "}
+        For a model above 7B,{" "}
         <a href={CONTACT_MAILTO} className="underline underline-offset-2 hover:text-foreground">
-          reach out to us
+          contact us
         </a>
-        . We can talk through options.
+        .
       </DocP>
       <DocP>
         See{" "}
@@ -145,11 +143,11 @@ print(report.summary())`}
       </DocP>
       <DocP>
         Leaderboard entries come only from the trusted ORAI runner: the free website path for
-        Hugging Face models under 8B, Enterprise for larger models, or by arrangement if you{" "}
+        Hugging Face models under 8B, or by arrangement if you{" "}
         <a href={CONTACT_MAILTO} className="underline underline-offset-2 hover:text-foreground">
           contact us
         </a>{" "}
-        about listing a model greater than 7B without an Enterprise plan.
+        about a model above 7B.
       </DocP>
 
       <DocH2>Next</DocH2>

@@ -12,6 +12,7 @@ import {
 
 import { getCurrentUser } from "@/lib/api/auth.functions";
 import type { AuthUser } from "@/lib/auth";
+import { SITE_OG_IMAGE, SITE_ORIGIN } from "@/lib/seatbelt";
 
 import appCss from "../styles.css?url";
 
@@ -94,14 +95,30 @@ export const Route = createRootRouteWithContext<{
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Lovable App" },
-      { name: "description", content: "Lovable Generated Project" },
-      { name: "author", content: "Lovable" },
-      { property: "og:title", content: "Lovable App" },
-      { property: "og:description", content: "Lovable Generated Project" },
+      { title: "ORAI, Responsible AI audits" },
+      {
+        name: "description",
+        content:
+          "Independent responsible-AI audits across deception, sociotech bias, regulatory compliance, transparency, privacy, and safety.",
+      },
+      { property: "og:title", content: "ORAI, Responsible AI audits" },
+      {
+        property: "og:description",
+        content: "Signed scorecards your users, customers, and regulators can verify.",
+      },
       { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
-      { name: "twitter:site", content: "@Lovable" },
+      { property: "og:url", content: `${SITE_ORIGIN}/` },
+      { property: "og:image", content: SITE_OG_IMAGE },
+      { property: "og:image:width", content: "1024" },
+      { property: "og:image:height", content: "433" },
+      { property: "og:image:alt", content: "ORAI: Keep AI safe" },
+      { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: "ORAI, Responsible AI audits" },
+      {
+        name: "twitter:description",
+        content: "Signed scorecards your users, customers, and regulators can verify.",
+      },
+      { name: "twitter:image", content: SITE_OG_IMAGE },
     ],
     links: [
       {

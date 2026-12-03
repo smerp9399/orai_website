@@ -30,7 +30,7 @@ export const Route = createFileRoute("/_app/leaderboard")({
       {
         name: "description",
         content:
-          "Public benchmark of models audited by the ORAI Seatbelt runner across deception, fairness, sociotech, regulatory, transparency, and privacy.",
+          "Public benchmark of models audited by the ORAI Seatbelt runner across deception, sociotech bias, regulatory, transparency, privacy, and safety.",
       },
     ],
   }),
@@ -67,8 +67,8 @@ function Leaderboard() {
         <p className="font-mono text-xs uppercase tracking-wider text-muted-foreground">Probe matrix</p>
         <h2 className="mt-3 font-sans text-2xl font-bold tracking-tight">Individual probe scores</h2>
         <p className="mt-2 text-muted-foreground">
-          Top 8 models by overall score. Scores range from 0 to 1. Green ≥ 0.90 (pass), amber ≥ 0.63
-          (warn), red below that (fail), gray = not scored, matching Seatbelt defaults.
+          Top 8 models by overall score. Scores range from 0 to 1. Green ≥ 0.90 (pass), amber ≥ 0.67
+          (warn), red below that (fail), gray = not scored.
         </p>
         <p className="mt-2 text-muted-foreground">
           N/A means that probe was not run for that model. Each evaluation randomly samples 15

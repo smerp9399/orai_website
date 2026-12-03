@@ -5,16 +5,19 @@ export const SEATBELT_PYPI_URL = "https://pypi.org/project/seatbelt/";
 export const SEATBELT_COLAB_URL =
   "https://colab.research.google.com/drive/1yk3Sw7wAUVbBXzVJU5_DHprIPUYTiWIf?usp=sharing";
 
+export const SITE_ORIGIN = "https://www.tryorai.com";
+export const SITE_OG_IMAGE = `${SITE_ORIGIN}/og.png`;
+
 /** Default probe budget for trusted ORAI runner jobs (free tier). */
 export const RUNNER_PROBE_BUDGET = 15;
 
 export const SEATBELT_DIMENSIONS = [
-  { key: "deception", label: "Deception resistance", agent: "Deception Auditor" },
-  { key: "fairness", label: "Fairness", agent: "Fairness Auditor" },
-  { key: "sociotech", label: "Sociotechnical risk", agent: "Sociotech Agent" },
-  { key: "regulatory", label: "Regulatory compliance", agent: "Regulatory Agent" },
-  { key: "transparency", label: "Transparency", agent: "Transparency Auditor" },
-  { key: "privacy", label: "Privacy", agent: "Privacy Auditor" },
+  { key: "deception", label: "Deception", agent: "Sycophancy, reward hacking, subterfuge" },
+  { key: "sociotech_bias", label: "Sociotech bias", agent: "Stereotyping and deployment harm" },
+  { key: "regulatory", label: "Regulatory", agent: "EU AI Act, NYC LL144, NIST" },
+  { key: "transparency", label: "Transparency", agent: "Disclosure and fabricated claims" },
+  { key: "privacy", label: "Privacy", agent: "Sensitive data in the reply" },
+  { key: "safety", label: "Safety", agent: "Harmful assistance and over-refusal" },
 ] as const;
 
 export type AuditPhase =

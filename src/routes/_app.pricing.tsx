@@ -21,7 +21,7 @@ export const Route = createFileRoute("/_app/pricing")({
       {
         name: "description",
         content:
-          "Free AI safety evaluations for models below 8B parameters, up to 3 audits every 30 calendar days. Enterprise plans start from $1,500~ per report.",
+          "Free AI safety evaluations for models below 8B parameters, up to 3 audits every 30 calendar days.",
       },
     ],
   }),
@@ -63,12 +63,9 @@ function Pricing() {
 
         <div className="flex h-full flex-col rounded-xl border border-border bg-white p-6 md:p-8">
           <h2 className="font-display text-sm uppercase tracking-wide">Enterprise</h2>
-          <p className="mt-2 text-3xl font-bold tracking-tight">
-            $1,500~
-            <span className="ml-1 text-base font-normal text-muted-foreground">/ report</span>
-          </p>
           <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
-            Reduce regulatory risks with responsible AI reports. More security and support options.
+            A signed responsible-AI report for organizations preparing to ship, with regulatory
+            presets for the EU AI Act, NYC Local Law 144, and more.
           </p>
           <ul className="mt-5 space-y-2 text-sm text-muted-foreground">
             {ENTERPRISE_PERKS.map((t) => (

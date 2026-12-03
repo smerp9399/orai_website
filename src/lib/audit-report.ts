@@ -53,7 +53,7 @@ export function classifyProbeScore(
   if (score == null || Number.isNaN(score)) return "N/A";
   // Seatbelt AuditConfig defaults (see seatbelt/core.py).
   const passAt = thresholds?.pass ?? 0.9;
-  const warnAt = thresholds?.warn ?? 0.63;
+  const warnAt = thresholds?.warn ?? 0.67;
   if (score >= passAt) return "PASS";
   if (score >= warnAt) return "WARN";
   return "FAIL";
@@ -84,7 +84,7 @@ export function thresholdsFromReport(
       : undefined;
   return {
     pass: typeof raw?.pass === "number" ? raw.pass : 0.9,
-    warn: typeof raw?.warn === "number" ? raw.warn : 0.63,
+    warn: typeof raw?.warn === "number" ? raw.warn : 0.67,
   };
 }
 

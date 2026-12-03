@@ -1,3 +1,4 @@
+import { presentAuditScore } from "./rai-score";
 import type { LeaderboardScores } from "./leaderboard-data";
 import type { AuditPhase, AuditRecord } from "./seatbelt";
 
@@ -33,6 +34,12 @@ export type AuditRow = {
 };
 
 export function rowToAuditRecord(row: AuditRow): AuditRecord {
+  const presented = presentAuditScore({
+    report: row.report_json,
+    scores: (row.scores as Record<string, unknown> | null) ?? null,
+    overall: row.overall_score,
+    verdict: row.overall_verdict,
+  });
   return {
     id: row.id,
     userId: row.user_id,
@@ -50,9 +57,9 @@ export function rowToAuditRecord(row: AuditRow): AuditRecord {
     seatbeltCommand: row.seatbelt_command,
     reportCode: row.report_code ?? undefined,
     reportUrl: `/audit/${row.report_code ?? row.id}`,
-    overallScore: row.overall_score ?? undefined,
-    overallVerdict: row.overall_verdict ?? undefined,
-    scores: row.scores ?? undefined,
+    overallScore: presented.overall ?? undefined,
+    overallVerdict: presented.verdict ?? undefined,
+    scores: presented.scores,
     probes: row.probes ?? undefined,
     reportJson: row.report_json ?? undefined,
     seatbeltVersion: row.seatbelt_version ?? undefined,

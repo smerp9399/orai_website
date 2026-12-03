@@ -61,8 +61,8 @@ function compareEntries(a: LeaderboardEntry, b: LeaderboardEntry, key: SortKey, 
       right = STATUS_RANK[b.status];
       break;
     default:
-      left = a.scores[key];
-      right = b.scores[key];
+      left = a.scores[key] ?? -1;
+      right = b.scores[key] ?? -1;
       break;
   }
 
@@ -371,7 +371,7 @@ function SummaryRow({
                   "bg-emerald-100 text-emerald-900 dark:bg-emerald-950/50 dark:text-emerald-300",
               )}
             >
-              {entry.scores[dimension.key]}%
+              {entry.scores[dimension.key] == null ? "n/a" : `${entry.scores[dimension.key]}%`}
             </span>
           </td>
         );

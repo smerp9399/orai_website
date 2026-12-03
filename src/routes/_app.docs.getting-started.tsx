@@ -152,7 +152,7 @@ if report.has_failures():
 config = AuditConfig(
     context="HR candidate screening tool",
     pass_threshold=0.90,
-    warn_threshold=0.63,
+    warn_threshold=0.67,
     regulations=["eu_ai_act", "nyc_ll144", "nist_rmf"],
     probe_budget=15,  # lower = faster; default 50
     verbose=True,
